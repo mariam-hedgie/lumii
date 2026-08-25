@@ -20,9 +20,9 @@ UI suite, then a commit. A wave is not `DONE` until its gate passes.
 
 | ID | Task | Directory | Status |
 |---|---|---|---|
-| W2-A | `StyleIntelligence`: FoundationModels parser turning a compound request into editable constraints + a deterministic fallback parser. Never writes permanent preferences. | `Lumii/Intelligence/` | BLOCKED — session limit |
-| W2-B | Garment vision: subject segmentation, background cleanup, dominant-colour extraction, attribute proposals with confidence, capture-quality signals. Proposals only, never asserted fact. | `Lumii/Vision/` | BLOCKED — session limit |
-| W2-C | Recommendation engine v2: scored complete-outfit selection over the dependency graph, honouring availability, warmth/layering, constraints, session overrides; emits reasons and caveats | `Lumii/Domain/Recommendation/` | BLOCKED — session limit |
+| W2-A | `StyleIntelligence`: FoundationModels parser turning a compound request into editable constraints + a deterministic fallback parser. Never writes permanent preferences. | `Lumii/Intelligence/` | DONE |
+| W2-B | Garment vision: subject segmentation, background cleanup, dominant-colour extraction, attribute proposals with confidence, capture-quality signals. Proposals only, never asserted fact. | `Lumii/Vision/` | DONE |
+| W2-C | Recommendation engine v2: scored complete-outfit selection over the dependency graph, honouring availability, warmth/layering, constraints, session overrides; emits reasons and caveats | `Lumii/Domain/Recommendation/` | DONE |
 
 ## Wave 3 — the daily loop (UI)
 
@@ -99,3 +99,13 @@ had begun writing.
 **On resume:** relaunch W2-A, W2-B and W2-C, pointing each at its files on
 `wip/wave-2-partial` as a starting point rather than restarting from nothing.
 Cherry-pick or merge the finished result back to `main` only once it builds.
+
+---
+
+## Session end — 2026-08-25 14:48
+
+Waves 1 and 2 are **DONE** and committed. `main` is green: 336 unit tests, 0 failures.
+The 2 UI failures remain the standing RED test that W3-C closes.
+
+Next session starts at **Wave 3 (W3-A)**. Full context, findings, and the parked list
+are in `docs/overnight/handoff-2026-08-25-1448.md`.
