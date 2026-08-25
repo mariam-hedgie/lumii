@@ -12,6 +12,10 @@ public enum AttributeProvenance: String, Sendable, Codable, CaseIterable, Hashab
     case retailerProvided
     /// Proposed by on-device image analysis. A proposal, never a fact.
     case imageInferred
+    /// Read by Lumii out of a sentence the user wrote. A reading of their
+    /// words, not the words themselves — `UserWording` still holds those
+    /// verbatim, and this value stays non-authoritative until confirmed.
+    case textInferred
     /// The user said or accepted this. The only authoritative provenance.
     case userConfirmed
     /// Lumii does not know. A valid, expected, honest answer.
@@ -25,6 +29,7 @@ public enum AttributeProvenance: String, Sendable, Codable, CaseIterable, Hashab
         switch self {
         case .retailerProvided: "from the product listing"
         case .imageInferred: "Lumii's guess from the photo"
+        case .textInferred: "Lumii read this from what you wrote"
         case .userConfirmed: "you confirmed this"
         case .unknown: "not known yet"
         }
@@ -40,12 +45,14 @@ public enum AttributeProvenance: String, Sendable, Codable, CaseIterable, Hashab
 public enum DerivedProvenance: String, Sendable, Codable, CaseIterable, Hashable {
     case retailerProvided
     case imageInferred
+    case textInferred
     case unknown
 
     public var provenance: AttributeProvenance {
         switch self {
         case .retailerProvided: .retailerProvided
         case .imageInferred: .imageInferred
+        case .textInferred: .textInferred
         case .unknown: .unknown
         }
     }

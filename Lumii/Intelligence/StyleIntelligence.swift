@@ -221,18 +221,12 @@ extension StyleIntelligenceError: LocalizedError {
 
 /// The provenance every constraint read out of a sentence carries.
 ///
-/// `DerivedProvenance` currently offers `retailerProvided`, `imageInferred` and
-/// `unknown`. None of them describes "Lumii's reading of a sentence the user
-/// typed", and Domain is not this agent's to change — so this layer picks the
-/// one that cannot *misstate* where a value came from (`.unknown`, which claims
-/// nothing) and supplies its own plain-language explanation on every
-/// `ExtractedConstraint` instead of relying on `AttributeProvenance.explanation`.
-///
-/// Integration debt, raised deliberately: Domain should gain
-/// `DerivedProvenance.textInferred` ("Lumii read this from what you wrote").
-/// When it does, this single constant is the only line that changes.
+/// `DerivedProvenance.textInferred` says exactly what happened: Lumii read this
+/// out of a sentence the user wrote. It is still a *derived* provenance — the
+/// user's own words live verbatim in `UserWording`, and a reading of them never
+/// becomes a user confirmation without an explicit confirmation call.
 public enum LanguageInference {
-    public static let provenance: DerivedProvenance = .unknown
+    public static let provenance: DerivedProvenance = .textInferred
 
     /// What a surface should say about where a read constraint came from.
     public static let sourceExplanation = "Lumii read this from what you wrote"

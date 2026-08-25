@@ -109,6 +109,33 @@ final class ProvenanceTests: XCTestCase {
         }
     }
 
+    func testTextInferredIsADerivedProvenanceThatNamesItsSourceHonestly() {
+        // Lumii reads constraints out of sentences the user types. Before
+        // `textInferred` existed those values were pinned to `.unknown`, which
+        // was honest but said "not known yet" about something Lumii had in fact
+        // just read. The case must name the source without ever implying the
+        // user confirmed it.
+        var warmth = Attributed<WarmthLevel>.unknown(.light)
+        let outcome = warmth.propose(.warm, from: .textInferred, confidence: .medium)
+
+        XCTAssertEqual(outcome, .applied)
+        XCTAssertEqual(warmth.provenance, .textInferred)
+        XCTAssertFalse(warmth.isUserConfirmed)
+        XCTAssertFalse(warmth.provenance.isAuthoritative)
+        XCTAssertEqual(warmth.sourceExplanation, "Lumii read this from what you wrote")
+    }
+
+    func testAReadingOfTheUsersWordsCannotOverwriteWhatTheUserConfirmed() {
+        var warmth = Attributed<WarmthLevel>.confirmed(.warm)
+
+        let outcome = warmth.propose(.light, from: .textInferred, confidence: .high)
+
+        XCTAssertEqual(outcome, .heldForReview)
+        XCTAssertEqual(warmth.value, .warm)
+        XCTAssertEqual(warmth.provenance, .userConfirmed)
+        XCTAssertEqual(warmth.pendingProposal?.value, .light)
+    }
+
     // MARK: - Persistence is a trust boundary too
 
     func testAConfirmedAttributeSurvivesAJSONRoundTrip() throws {
