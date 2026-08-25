@@ -16,6 +16,13 @@ public struct GarmentAttributes: Sendable, Equatable, Codable, Hashable {
     public var weight: Attributed<GarmentWeight>?
     public var formality: Attributed<FormalityLevel>?
     public var care: Attributed<CareInstructions>?
+    /// How the garment is built at the neck. Nil means Lumii does not know, and
+    /// nothing may be inferred from the absence.
+    public var neckline: Attributed<Neckline>?
+    /// How much of the back it leaves open. Nil means unknown.
+    public var backExposure: Attributed<BackExposure>?
+    /// How a shoe is built. Nil means unknown, or not a shoe.
+    public var footConstruction: Attributed<FootConstruction>?
 
     public init(
         colors: [Attributed<GarmentColor>] = [],
@@ -25,7 +32,10 @@ public struct GarmentAttributes: Sendable, Equatable, Codable, Hashable {
         warmth: Attributed<WarmthLevel>? = nil,
         weight: Attributed<GarmentWeight>? = nil,
         formality: Attributed<FormalityLevel>? = nil,
-        care: Attributed<CareInstructions>? = nil
+        care: Attributed<CareInstructions>? = nil,
+        neckline: Attributed<Neckline>? = nil,
+        backExposure: Attributed<BackExposure>? = nil,
+        footConstruction: Attributed<FootConstruction>? = nil
     ) {
         self.colors = colors
         self.fabric = fabric
@@ -35,6 +45,9 @@ public struct GarmentAttributes: Sendable, Equatable, Codable, Hashable {
         self.weight = weight
         self.formality = formality
         self.care = care
+        self.neckline = neckline
+        self.backExposure = backExposure
+        self.footConstruction = footConstruction
     }
 
     /// Attributes still waiting on the user, so a review card can ask about the
@@ -48,6 +61,9 @@ public struct GarmentAttributes: Sendable, Equatable, Codable, Hashable {
         if let formality, !formality.isUserConfirmed { pending.append("formality") }
         if let fabric, !fabric.isUserConfirmed { pending.append("fabric") }
         if colors.contains(where: { !$0.isUserConfirmed }) { pending.append("colour") }
+        if let neckline, !neckline.isUserConfirmed { pending.append("neckline") }
+        if let backExposure, !backExposure.isUserConfirmed { pending.append("back") }
+        if let footConstruction, !footConstruction.isUserConfirmed { pending.append("shoe construction") }
         return pending
     }
 
@@ -61,6 +77,9 @@ public struct GarmentAttributes: Sendable, Equatable, Codable, Hashable {
          formality?.pendingProposal != nil,
          fabric?.pendingProposal != nil,
          care?.pendingProposal != nil,
+         neckline?.pendingProposal != nil,
+         backExposure?.pendingProposal != nil,
+         footConstruction?.pendingProposal != nil,
          colors.contains { $0.pendingProposal != nil }]
             .contains(true)
     }

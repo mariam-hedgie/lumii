@@ -238,4 +238,23 @@ public struct FollowUpUnderstanding: Sendable, Equatable, Hashable, Codable {
     public var unreviewedConstraints: [ExtractedConstraint] {
         addedConstraints.filter { !$0.isUserConfirmed }
     }
+
+    // MARK: Editing
+
+    public func replacing(_ constraint: ExtractedConstraint) -> FollowUpUnderstanding {
+        var copy = self
+        if let index = copy.addedConstraints.firstIndex(where: { $0.id == constraint.id }) {
+            copy.addedConstraints[index] = constraint
+        }
+        return copy
+    }
+
+    /// Rebrands the reading as having come from the fallback path, preserving
+    /// *why*. Used by `ComposedStyleIntelligence`, and the reason `source` is
+    /// `private(set)` rather than a `let`.
+    func recordingFallback(after error: any Error) -> FollowUpUnderstanding {
+        var copy = self
+        copy.source = .fallback(after: error)
+        return copy
+    }
 }

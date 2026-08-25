@@ -17,6 +17,10 @@ struct RequestTextScanner {
 
     private let starts: [String.Index]
     private let ends: [String.Index]
+    /// Positions in `normalized` where the user's punctuation ended a clause.
+    /// A negation cue does not reach across one: "not too dressy, quick" is a
+    /// complaint about dressiness followed by a separate request for speed.
+    private let clauseBreaks: Set<Int>
     /// Stretches already claimed by a longer phrase, so a shorter phrase inside
     /// one cannot fire a second time. This is what stops "hot" matching inside
     /// "look hot", and "stomach" inside "not thinking about my stomach".
@@ -31,17 +35,21 @@ struct RequestTextScanner {
         var index = text.startIndex
         var pendingSeparatorStart: String.Index?
         var pendingSeparatorEnd: String.Index?
+        var pendingSeparatorEndsClause = false
+        var breaks: Set<Int> = []
 
         func flushSeparator() {
             guard let start = pendingSeparatorStart, let end = pendingSeparatorEnd else { return }
             // Never lead with a separator; runs collapse to exactly one space.
             if !characters.isEmpty {
+                if pendingSeparatorEndsClause { breaks.insert(characters.count) }
                 characters.append(" ")
                 startIndices.append(start)
                 endIndices.append(end)
             }
             pendingSeparatorStart = nil
             pendingSeparatorEnd = nil
+            pendingSeparatorEndsClause = false
         }
 
         while index < text.endIndex {
@@ -61,6 +69,7 @@ struct RequestTextScanner {
             } else {
                 if pendingSeparatorStart == nil { pendingSeparatorStart = index }
                 pendingSeparatorEnd = next
+                if Self.clauseEnders.contains(character) { pendingSeparatorEndsClause = true }
             }
             index = next
         }
@@ -69,8 +78,17 @@ struct RequestTextScanner {
         normalized = characters
         starts = startIndices
         ends = endIndices
+        clauseBreaks = breaks
         consumed = Array(repeating: false, count: characters.count)
     }
+
+    /// Punctuation the user uses to end one thought and start another.
+    private static let clauseEnders: Set<Character> = [",", ".", ";", ":", "!", "?", "\n", "\u{2014}"]
+
+    /// Words that start a new thought without punctuation. Treated as clause
+    /// boundaries so "not too dressy but quick" does not read as a rejection
+    /// of speed.
+    private static let clauseConjunctions: Set<String> = ["but", "and", "then", "so", "because", "although", "plus"]
 
     var normalizedText: String { String(normalized) }
     var isEmpty: Bool { normalized.isEmpty }
@@ -120,11 +138,22 @@ struct RequestTextScanner {
 
     // MARK: Context around a match
 
-    /// The `count` normalised words immediately before a match.
+    /// The `count` normalised words immediately before a match, stopping at the
+    /// start of the clause the match sits in.
+    ///
+    /// The clause boundary matters: cues read backwards from a phrase, and a
+    /// cue belonging to the previous thought is not a cue about this one.
     func wordsBefore(_ range: Range<Int>, count: Int) -> [String] {
         guard let lower = range.first, lower > 0 else { return [] }
-        let prefix = String(normalized[0..<(lower - 1 >= 0 ? lower : 0)])
-        let words = prefix.split(separator: " ").map(String.init)
+        var clauseStart = 0
+        for position in clauseBreaks where position < lower {
+            clauseStart = max(clauseStart, position + 1)
+        }
+        let prefix = String(normalized[clauseStart..<lower])
+        var words = prefix.split(separator: " ").map(String.init)
+        if let conjunction = words.lastIndex(where: Self.clauseConjunctions.contains) {
+            words = Array(words[(conjunction + 1)...])
+        }
         return Array(words.suffix(count))
     }
 

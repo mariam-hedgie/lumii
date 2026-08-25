@@ -24,7 +24,11 @@ public struct DailyOutfitSession: Sendable {
     /// Answers a request, or names the single next thing Lumii needs.
     public func submit(
         _ request: StyleRequest,
-        requirements: OutfitRequirements
+        requirements: OutfitRequirements,
+        profile: PersonalStyleSystem = PersonalStyleSystem(),
+        feedback: FeedbackLedger = FeedbackLedger(),
+        wornHistory: [Outfit] = [],
+        now: Date = Date()
     ) -> DailyOutfitSessionOutcome {
         guard request.isUsable else {
             return .invalidRequest
@@ -38,11 +42,52 @@ public struct DailyOutfitSession: Sendable {
             }
         }
 
-        guard let recommendation = engine.recommend(from: closet, for: requirements) else {
+        let outcome = styled(
+            request,
+            requirements: requirements,
+            profile: profile,
+            feedback: feedback,
+            wornHistory: wornHistory,
+            now: now
+        )
+        guard let look = outcome.look else {
             return .needsCapture(role: .top)
         }
 
-        return .outfit(request: request, recommendation: recommendation)
+        return .outfit(
+            request: request,
+            recommendation: OutfitRecommendation(
+                items: look.items,
+                reasons: look.reason.clauses.map(\.text),
+                caveats: look.caveats
+            )
+        )
+    }
+
+    /// The same pass, keeping the full structured answer: every factor, the
+    /// dependency graph, the ranked swaps, and the honest gaps.
+    ///
+    /// `submit` is the flat projection of this; nothing decides anything here
+    /// that the structured answer does not also record.
+    public func styled(
+        _ request: StyleRequest,
+        requirements: OutfitRequirements? = nil,
+        profile: PersonalStyleSystem = PersonalStyleSystem(),
+        feedback: FeedbackLedger = FeedbackLedger(),
+        wornHistory: [Outfit] = [],
+        now: Date = Date()
+    ) -> RecommendationOutcome {
+        engine.recommend(
+            RecommendationContext(
+                closet: closet,
+                request: request,
+                requirements: requirements,
+                profile: profile,
+                ledger: feedback,
+                wornHistory: wornHistory,
+                now: now
+            )
+        )
     }
 
     /// Convenience for a raw composer string. The text is stored verbatim on
