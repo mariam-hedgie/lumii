@@ -10,6 +10,7 @@ import SwiftUI
 /// This is interface personalisation only. It is deliberately unrelated to the
 /// user's style data, and carries no meaning in recommendations.
 public enum LumiiAccent: String, Sendable, Hashable, CaseIterable, Identifiable, Codable {
+    case strawberry
     /// Lumii's default: dusty terracotta.
     case terracotta
     case ochre
@@ -21,10 +22,11 @@ public enum LumiiAccent: String, Sendable, Hashable, CaseIterable, Identifiable,
 
     public var id: String { rawValue }
 
-    public static let `default`: LumiiAccent = .terracotta
+    public static let `default`: LumiiAccent = .strawberry
 
     public var displayName: String {
         switch self {
+        case .strawberry: "Strawberry"
         case .terracotta: "Terracotta"
         case .ochre: "Ochre"
         case .olive: "Olive"
@@ -38,6 +40,7 @@ public enum LumiiAccent: String, Sendable, Hashable, CaseIterable, Identifiable,
     /// A short, non-precious description for the settings row and VoiceOver.
     public var accessibilityDescription: String {
         switch self {
+        case .strawberry: "Strawberry pink"
         case .terracotta: "Dusty terracotta, the Lumii default"
         case .ochre: "Warm ochre"
         case .olive: "Muted olive green"
@@ -67,6 +70,11 @@ public enum LumiiAccent: String, Sendable, Hashable, CaseIterable, Identifiable,
 
     public var palette: Palette {
         switch self {
+        case .strawberry:
+            Palette(
+                accent: LumiiColorToken(light: "#B83D60", dark: "#F7B7C6"),
+                onAccent: LumiiColorToken(light: "#FFF9F8", dark: "#301018")
+            )
         case .terracotta:
             Palette(
                 accent: LumiiColorToken(light: "#A44E36", dark: "#E79376"),

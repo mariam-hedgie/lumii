@@ -109,21 +109,21 @@ public enum LumiiPalette {
     // slightly warmer, slightly lighter charcoal, the way lamplight falls.
 
     /// The page itself. Bone / warm paper.
-    public static let ground = LumiiColorToken(light: "#F6F1E9", dark: "#171310")
+    public static let ground = LumiiColorToken(light: "#FFF9F7", dark: "#1D1114")
     /// A sheet or panel sitting on the page.
-    public static let surface = LumiiColorToken(light: "#FBF8F3", dark: "#1F1A16")
+    public static let surface = LumiiColorToken(light: "#FFFFFF", dark: "#26161A")
     /// A card lifted off the page — where garments live.
-    public static let raised = LumiiColorToken(light: "#FFFDF9", dark: "#272119")
+    public static let raised = LumiiColorToken(light: "#FFFDFC", dark: "#302026")
     /// A recessed well (input fields, empty slots).
-    public static let sunken = LumiiColorToken(light: "#EDE6DA", dark: "#100D0B")
+    public static let sunken = LumiiColorToken(light: "#F8E9EB", dark: "#160B0E")
 
     // Ink
 
     /// Deep warm ink. Never pure black.
-    public static let textPrimary = LumiiColorToken(light: "#221C16", dark: "#F2EAE0")
-    public static let textSecondary = LumiiColorToken(light: "#5A4F45", dark: "#C4B8AA")
+    public static let textPrimary = LumiiColorToken(light: "#34201F", dark: "#FFF0F0")
+    public static let textSecondary = LumiiColorToken(light: "#644B4A", dark: "#E1C7CA")
     /// Still AA at body size — Lumii has no "decorative" text.
-    public static let textTertiary = LumiiColorToken(light: "#736555", dark: "#9C8F80")
+    public static let textTertiary = LumiiColorToken(light: "#7A5F5E", dark: "#BFA3A6")
 
     // Lines and shadow
 

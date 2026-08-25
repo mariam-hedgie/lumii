@@ -31,19 +31,35 @@ public enum LumiiSampleCloset {
     public static let items: [ClosetItem] = [
         ClosetItem(id: id("top.white-scoop"), name: "White scoop", category: .top, roles: [.tee], warmth: 1),
         ClosetItem(id: id("top.soft-pink-fitted-tee"), name: "Soft pink fitted tee", category: .top, roles: [.tee], warmth: 1),
+        ClosetItem(id: id("top.white-lace-cami"), name: "White lace-trim cami", category: .top, roles: [.cami], warmth: 1),
+        ClosetItem(id: id("top.baby-blue-ribbed-tee"), name: "Baby blue ribbed tee", category: .top, roles: [.tee], warmth: 1),
         ClosetItem(id: id("top.black-silk-cami"), name: "Black silk cami", category: .top, roles: [.cami], warmth: 1),
         ClosetItem(id: id("bottom.dark-jeans"), name: "Dark jeans", category: .bottom, roles: [.jeans], warmth: 2),
+        ClosetItem(id: id("bottom.low-rise-bootcut"), name: "Low-rise dark bootcut jeans", category: .bottom, roles: [.jeans], warmth: 2),
+        ClosetItem(id: id("bottom.denim-mini-skort"), name: "Denim mini skort", category: .bottom, roles: [.skirt], warmth: 1),
         ClosetItem(id: id("bottom.black-trousers"), name: "Black trousers", category: .bottom, roles: [.trousers], warmth: 2),
+        ClosetItem(id: id("bottom.charcoal-trousers"), name: "Charcoal tailored trousers", category: .bottom, roles: [.trousers], warmth: 2),
         ClosetItem(id: id("bottom.midi-skirt"), name: "Olive midi skirt", category: .bottom, roles: [.skirt], warmth: 2),
         ClosetItem(id: id("layer.cream-cardigan"), name: "Cream cardigan", category: .layer, roles: [.midLayer], warmth: 3),
+        ClosetItem(id: id("layer.cream-fitted-cardigan"), name: "Cream fitted cardigan", category: .layer, roles: [.midLayer], warmth: 2),
+        ClosetItem(id: id("layer.charcoal-fitted-cardigan"), name: "Charcoal fitted cardigan", category: .layer, roles: [.midLayer], warmth: 2),
         ClosetItem(id: id("layer.denim-jacket"), name: "Denim jacket", category: .layer, roles: [.midLayer], warmth: 2),
+        ClosetItem(id: id("outer.trench"), name: "Classic trench", category: .outerwear, roles: [.outerLayer], warmth: 3),
         ClosetItem(id: id("outer.wool-coat"), name: "Camel wool coat", category: .outerwear, roles: [.outerLayer], warmth: 5),
         ClosetItem(id: id("shoes.black-boots"), name: "Black boots", category: .shoes, roles: [.shoes], warmth: 2),
         ClosetItem(id: id("shoes.white-trainers"), name: "White trainers", category: .shoes, roles: [.shoes], warmth: 1),
         ClosetItem(id: id("shoes.tan-loafers"), name: "Tan loafers", category: .shoes, roles: [.shoes], warmth: 1),
+        ClosetItem(id: id("shoes.black-ballet-flats"), name: "Black ballet flats", category: .shoes, roles: [.shoes], warmth: 1),
         ClosetItem(id: id("foundation.everyday-bra"), name: "Everyday bra", category: .foundation, roles: [.bra], warmth: 0),
-        ClosetItem(id: id("practical.black-socks"), name: "Black socks", category: .practical, roles: [.socks], warmth: 1)
-    ]
+        ClosetItem(id: id("practical.black-socks"), name: "Black socks", category: .practical, roles: [.socks], warmth: 1),
+        ClosetItem(id: id("accessory.gold-hoops"), name: "Gold hoop earrings", category: .accessory, roles: [.jewelry], warmth: 0),
+        ClosetItem(id: id("accessory.black-shoulder-bag"), name: "Black shoulder bag", category: .accessory, roles: [.bag], warmth: 0),
+        ClosetItem(id: id("accessory-scarf"), name: "Silk neck scarf", category: .accessory, roles: [.scarf], warmth: 1)
+    ].map { item in
+        var marked = item
+        marked.note = UserWording("Fictional sample for trying Lumii. Not a claim about your wardrobe.", writtenAt: item.addedAt)
+        return marked
+    }
 
     /// True when a closet is still exactly the sample, so the interface can say
     /// so plainly instead of implying the user owns these.

@@ -135,8 +135,8 @@ final class DesignSystemContrastTests: XCTestCase {
         XCTAssertGreaterThan(LumiiPalette.textPrimary.dark.red, LumiiPalette.textPrimary.dark.blue)
     }
 
-    func testDefaultAccentIsTerracotta() {
-        XCTAssertEqual(LumiiAccent.default, .terracotta)
+    func testDefaultAccentIsStrawberry() {
+        XCTAssertEqual(LumiiAccent.default, .strawberry)
     }
 
     private func colourDistance(_ a: LumiiRGB, _ b: LumiiRGB) -> Double {
@@ -157,10 +157,10 @@ final class LumiiThemeControllerTests: XCTestCase {
         return UserDefaults(suiteName: suite)!
     }
 
-    func testDefaultsAreSystemAppearanceAndTerracotta() {
+    func testDefaultsAreSystemAppearanceAndStrawberry() {
         let controller = LumiiThemeController(defaults: makeDefaults())
         XCTAssertEqual(controller.appearance, .system)
-        XCTAssertEqual(controller.accent, .terracotta)
+        XCTAssertEqual(controller.accent, .strawberry)
     }
 
     func testChoicesPersistAcrossInstances() {
@@ -180,7 +180,7 @@ final class LumiiThemeControllerTests: XCTestCase {
         defaults.set("sepia", forKey: LumiiThemeController.StorageKey.appearance)
 
         let controller = LumiiThemeController(defaults: defaults)
-        XCTAssertEqual(controller.accent, .terracotta)
+        XCTAssertEqual(controller.accent, .strawberry)
         XCTAssertEqual(controller.appearance, .system)
     }
 

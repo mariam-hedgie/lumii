@@ -56,8 +56,7 @@ public enum LumiiTypeStyle: String, Sendable, Hashable, CaseIterable, Identifiab
 
     public var design: Font.Design {
         switch self {
-        case .display, .title: .serif
-        case .headline, .body, .callout, .caption, .eyebrow: .default
+        case .display, .title, .headline, .body, .callout, .caption, .eyebrow: .rounded
         }
     }
 

@@ -17,7 +17,7 @@ enum ModelReadingMapper {
         var constraints: [ExtractedConstraint] = []
 
         let occasion = reading.occasion.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !occasion.isEmpty, occasion.lowercased() != "none" {
+        if !ModelClaimCorroboration.isPlaceholder(occasion) {
             constraints.append(
                 chip(.occasion(occasion), quoting: occasion, in: text, rationale: "you named the occasion")
             )
@@ -46,6 +46,37 @@ enum ModelReadingMapper {
         }
 
         let activities = self.activities(from: reading.activities, in: text)
+
+        // The model's own claims go through the corroboration gate: it may
+        // interpret a subject the user raised, but it may not raise one the
+        // user did not. See `ModelClaimCorroboration` for what was observed
+        // happening without this.
+        let corroborated = ModelClaimCorroboration.corroborate(
+            constraints,
+            against: text,
+            namedActivities: activities
+        )
+        constraints = corroborated.kept
+
+        // What the lexicon reads straight out of the user's own words is added
+        // back, so dropping an invented warmth claim does not also lose the
+        // real one sitting in the sentence.
+        for kind in [ConstraintKind.warmth, .coverage, .effortScope] {
+            guard !constraints.contains(where: { $0.kind == kind }),
+                  let anchored = ModelClaimCorroboration.directReading(of: kind, in: text),
+                  let quoted = quote(anchored.displayName, in: text) ?? firstQuote(for: kind, in: text)
+            else { continue }
+            constraints.append(
+                ExtractedConstraint(
+                    value: anchored,
+                    confidence: .high,
+                    evidence: TextEvidence(quotedPhrase: quoted, rationale: "you said this in the request")
+                )
+            )
+        }
+
+        // Activity-implied demands are rule-based, so they are added after the
+        // gate rather than being subject to it.
         constraints += activities.flatMap { activity in
             activity.movementDemands.map {
                 chip(.movement($0), quoting: activity.name, in: text, rationale: activity.evidence.rationale)
@@ -149,6 +180,24 @@ enum ModelReadingMapper {
             confidence: .medium,
             evidence: .structural(rationale)
         )
+    }
+
+    /// The stretch of the user's text that raised this kind of constraint, for
+    /// quoting back a reading the lexicon took directly.
+    private static func firstQuote(for kind: ConstraintKind, in text: String) -> String? {
+        let scanner = RequestTextScanner(text)
+        for rule in StyleLexicon.all {
+            let raisesKind: Bool
+            switch rule.outcome {
+            case .constraints(let values): raisesKind = values.contains { $0.kind == kind }
+            case .leaning(let value, _): raisesKind = value.kind == kind
+            case .ambiguity, .activity, .timeSpan: raisesKind = false
+            }
+            guard raisesKind, let range = scanner.matches(of: rule.phrase).first else { continue }
+            let quoted = scanner.quote(range)
+            if !quoted.isEmpty { return quoted }
+        }
+        return nil
     }
 
     /// The user's own words for a phrase the model echoed back, when they are

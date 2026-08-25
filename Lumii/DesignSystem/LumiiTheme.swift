@@ -60,13 +60,23 @@ public extension View {
     /// Applies the user's saved appearance and accent to this view tree.
     /// Put this at the root of the app, once.
     func lumiiTheme(_ controller: LumiiThemeController) -> some View {
-        modifier(LumiiThemeModifier(theme: controller.theme, appearance: controller.appearance))
+        modifier(LumiiThemeControllerModifier(controller: controller))
     }
 
     /// Explicit form for previews, the gallery, and any surface that needs to
     /// demonstrate a specific combination.
     func lumiiTheme(accent: LumiiAccent = .default, appearance: LumiiAppearance = .system) -> some View {
         modifier(LumiiThemeModifier(theme: LumiiTheme(accent: accent), appearance: appearance))
+    }
+}
+
+private struct LumiiThemeControllerModifier: ViewModifier {
+    let controller: LumiiThemeController
+
+    func body(content: Content) -> some View {
+        // Read the observable controller inside the modifier body so changing
+        // a picker updates the already-presented sheet immediately.
+        content.modifier(LumiiThemeModifier(theme: controller.theme, appearance: controller.appearance))
     }
 }
 

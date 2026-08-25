@@ -14,6 +14,15 @@ import Observation
 @Observable
 public final class LumiiAppModel {
 
+    private struct LocalExport: Codable {
+        let exportedAt: Date
+        let closet: [ClosetItem]
+        let savedOutfits: [SavedOutfit]
+        let lookbooks: [Lookbook]
+        let references: [StyleReference]
+        let styleSystem: PersonalStyleSystem
+    }
+
     // MARK: Shared state
 
     /// Every piece Lumii can dress from, sample or personal.
@@ -177,6 +186,23 @@ public final class LumiiAppModel {
 
     public func record(_ entry: WearFeedback) {
         feedback.record(entry)
+    }
+
+    /// A portable snapshot made only when the user explicitly exports it.
+    /// It never sends data anywhere or creates a file by itself.
+    public func localExportData() throws -> Data {
+        let snapshot = LocalExport(
+            exportedAt: Date(),
+            closet: closet,
+            savedOutfits: savedOutfits,
+            lookbooks: lookbooks,
+            references: references,
+            styleSystem: styleSystem
+        )
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        return try encoder.encode(snapshot)
     }
 
     // MARK: Private

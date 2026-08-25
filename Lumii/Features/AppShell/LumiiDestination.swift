@@ -7,6 +7,7 @@ import SwiftUI
 ///
 /// Jakob's Law: this is an ordinary iOS navigation model, not an invented one.
 public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifiable {
+    case menu
     case today
     case closet
     case lookbook
@@ -17,16 +18,18 @@ public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifi
 
     public var title: String {
         switch self {
-        case .today: "Today"
-        case .closet: "Closet"
-        case .lookbook: "Lookbooks"
-        case .search: "Search"
-        case .settings: "Settings"
+        case .menu: "menu"
+        case .today: "today"
+        case .closet: "closet"
+        case .lookbook: "lookbooks"
+        case .search: "search"
+        case .settings: "settings"
         }
     }
 
     public var symbolName: String {
         switch self {
+        case .menu: "line.3.horizontal"
         case .today: "sun.horizon"
         case .closet: "square.stack"
         case .lookbook: "books.vertical"
@@ -39,6 +42,7 @@ public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifi
     /// menu so the labels do not have to carry all the meaning alone.
     public var subtitle: String {
         switch self {
+        case .menu: "Go somewhere else"
         case .today: "Get dressed for what is actually happening"
         case .closet: "Everything Lumii can dress you from"
         case .lookbook: "References and looks you saved"
