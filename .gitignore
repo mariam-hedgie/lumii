@@ -6,3 +6,8 @@ build/
 .build/
 artifacts/screenshots/*.png
 !artifacts/screenshots/.gitkeep
+
+# Project instructions and documentation — kept on disk, out of version control
+CLAUDE.md
+AGENTS.md
+docs/
