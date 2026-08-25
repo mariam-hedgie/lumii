@@ -36,3 +36,4 @@ The full suite currently has known capture-quality fixture assertions that need 
 - Start with [docs/README.md](docs/README.md), then [product vision](docs/product-vision.md) and [current build status](docs/current-build-status.md).
 - All app data stays local to the device in this prototype.
 - The on-device language path has a deterministic fallback; see [future local model note](docs/future-local-model-note.md).
+- The next implementation handoff is [Wave 4 closet memory and feedback](docs/overnight/handoff-2026-08-25-wave-4-closet-memory.md).
