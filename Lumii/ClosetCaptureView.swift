@@ -20,12 +20,12 @@ struct ClosetCaptureView: View {
                     TextField("Name", text: $name)
                     Picker("Category", selection: $category) {
                         ForEach(ClosetCategory.allCases, id: \.self) { category in
-                            Text(category.rawValue.capitalized).tag(category)
+                            Text(category.displayName).tag(category)
                         }
                     }
                     Picker("Availability", selection: $availability) {
-                        ForEach(Availability.allCases, id: \.self) { availability in
-                            Text(availability.rawValue.capitalized).tag(availability)
+                        ForEach(Availability.captureChoices, id: \.self) { availability in
+                            Text(availability.displayName).tag(availability)
                         }
                     }
                     Stepper("Warmth: \(warmth)", value: $warmth, in: 0...5)

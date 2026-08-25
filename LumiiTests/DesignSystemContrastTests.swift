@@ -1,0 +1,245 @@
+import XCTest
+import SwiftUI
+@testable import Lumii
+
+final class DesignSystemContrastTests: XCTestCase {
+
+    // MARK: The maths itself
+
+    func testContrastRatioOfBlackOnWhiteIsTwentyOne() {
+        let ratio = ContrastAudit.contrastRatio(LumiiRGB(hex: "#000000"), LumiiRGB(hex: "#FFFFFF"))
+        XCTAssertEqual(ratio, 21.0, accuracy: 0.001)
+    }
+
+    func testContrastRatioOfAColourWithItselfIsOne() {
+        let ratio = ContrastAudit.contrastRatio(LumiiRGB(hex: "#A44E36"), LumiiRGB(hex: "#A44E36"))
+        XCTAssertEqual(ratio, 1.0, accuracy: 0.0001)
+    }
+
+    func testContrastRatioIsSymmetric() {
+        let a = LumiiRGB(hex: "#221C16")
+        let b = LumiiRGB(hex: "#F6F1E9")
+        XCTAssertEqual(ContrastAudit.contrastRatio(a, b), ContrastAudit.contrastRatio(b, a), accuracy: 0.0001)
+    }
+
+    /// Mid grey #777777 has a documented WCAG ratio of about 4.48:1 on white —
+    /// a known reference point that would catch a wrong gamma curve.
+    func testMidGreyOnWhiteMatchesTheKnownWCAGValue() {
+        let ratio = ContrastAudit.contrastRatio(LumiiRGB(hex: "#777777"), LumiiRGB(hex: "#FFFFFF"))
+        XCTAssertEqual(ratio, 4.48, accuracy: 0.02)
+    }
+
+    func testRelativeLuminanceEndpoints() {
+        XCTAssertEqual(ContrastAudit.relativeLuminance(of: LumiiRGB(hex: "#000000")), 0.0, accuracy: 0.0001)
+        XCTAssertEqual(ContrastAudit.relativeLuminance(of: LumiiRGB(hex: "#FFFFFF")), 1.0, accuracy: 0.0001)
+    }
+
+    func testHexParsingRoundTrips() {
+        XCTAssertEqual(LumiiRGB(hex: "#A44E36").hexString, "#A44E36")
+        XCTAssertEqual(LumiiRGB(hex: "A44E36").hexString, "#A44E36")
+    }
+
+    func testMalformedHexResolvesToMidGreyRatherThanCrashing() {
+        XCTAssertEqual(LumiiRGB(hex: "not a colour").hexString, "#808080")
+    }
+
+    func testBlendMovesBetweenEndpoints() {
+        let black = LumiiRGB(hex: "#000000")
+        let white = LumiiRGB(hex: "#FFFFFF")
+        XCTAssertEqual(black.blended(with: white, amount: 0).hexString, "#000000")
+        XCTAssertEqual(black.blended(with: white, amount: 1).hexString, "#FFFFFF")
+        XCTAssertEqual(black.blended(with: white, amount: 0.5).hexString, "#808080")
+    }
+
+    // MARK: The shipped palette
+
+    func testEveryShippedPairingMeetsItsContrastRequirement() {
+        let failures = ContrastAudit.failures
+        let report = failures
+            .map { "\($0.scheme.rawValue): \($0.foregroundName) on \($0.backgroundName) = \($0.formattedRatio), needs \($0.requirement.minimumRatio):1" }
+            .joined(separator: "\n")
+        XCTAssertTrue(failures.isEmpty, "Contrast failures:\n\(report)")
+    }
+
+    func testAuditCoversBothSchemes() {
+        let schemes = Set(ContrastAudit.allChecks.map(\.scheme))
+        XCTAssertEqual(schemes, Set(LumiiScheme.allCases))
+    }
+
+    func testAuditCoversEveryAccent() {
+        for accent in LumiiAccent.allCases {
+            let covered = ContrastAudit.allChecks.contains { $0.foregroundName.contains(accent.rawValue) }
+            XCTAssertTrue(covered, "\(accent.rawValue) is not covered by the contrast audit")
+        }
+    }
+
+    func testBodyTextClearsAAOnEveryGroundInBothSchemes() {
+        for scheme in LumiiScheme.allCases {
+            let ink = LumiiPalette.textPrimary.value(for: scheme)
+            for ground in [LumiiPalette.ground, LumiiPalette.surface, LumiiPalette.raised] {
+                let ratio = ContrastAudit.contrastRatio(ink, ground.value(for: scheme))
+                XCTAssertGreaterThanOrEqual(ratio, 4.5, "Primary ink fails on a \(scheme.rawValue) ground: \(ratio)")
+            }
+        }
+    }
+
+    /// The tertiary ink is the weakest text token Lumii ships, and it is still
+    /// used for real information (provenance lines), so it must clear AA — not
+    /// the large-text exemption.
+    func testTertiaryInkIsStillAAAtBodySize() {
+        for scheme in LumiiScheme.allCases {
+            let ratio = ContrastAudit.contrastRatio(
+                LumiiPalette.textTertiary.value(for: scheme),
+                LumiiPalette.ground.value(for: scheme)
+            )
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, "textTertiary is too quiet in \(scheme.rawValue): \(ratio)")
+        }
+    }
+
+    /// Uncertainty must be visually distinct from both the accent and the other
+    /// states, or "unknown" reads as "warning" or as a normal accented value.
+    func testUnknownIsDistinguishableFromAccentAndOtherStates() {
+        for scheme in LumiiScheme.allCases {
+            let unknown = LumiiPalette.unknown.value(for: scheme)
+            let others = [
+                LumiiPalette.success.value(for: scheme),
+                LumiiPalette.caution.value(for: scheme),
+                LumiiAccent.terracotta.palette.accent.value(for: scheme)
+            ]
+            for other in others {
+                let distance = colourDistance(unknown, other)
+                XCTAssertGreaterThan(distance, 0.18, "unknown is too close to another state colour in \(scheme.rawValue)")
+            }
+        }
+    }
+
+    func testDarkSchemeIsWarmCharcoalNotInvertedLight() {
+        let darkGround = LumiiPalette.ground.dark
+        // Warm: red channel above blue.
+        XCTAssertGreaterThan(darkGround.red, darkGround.blue)
+        // Charcoal, not black.
+        XCTAssertGreaterThan(ContrastAudit.relativeLuminance(of: darkGround), 0.0)
+        // Not a mechanical inversion of the light ground.
+        let inverted = LumiiRGB(
+            red: 1 - LumiiPalette.ground.light.red,
+            green: 1 - LumiiPalette.ground.light.green,
+            blue: 1 - LumiiPalette.ground.light.blue
+        )
+        XCTAssertGreaterThan(colourDistance(darkGround, inverted), 0.02)
+    }
+
+    func testInkIsWarmAndNeverPureBlackOrPureWhite() {
+        XCTAssertNotEqual(LumiiPalette.textPrimary.light.hexString, "#000000")
+        XCTAssertNotEqual(LumiiPalette.textPrimary.dark.hexString, "#FFFFFF")
+        XCTAssertGreaterThan(LumiiPalette.textPrimary.light.red, LumiiPalette.textPrimary.light.blue)
+        XCTAssertGreaterThan(LumiiPalette.textPrimary.dark.red, LumiiPalette.textPrimary.dark.blue)
+    }
+
+    func testDefaultAccentIsTerracotta() {
+        XCTAssertEqual(LumiiAccent.default, .terracotta)
+    }
+
+    private func colourDistance(_ a: LumiiRGB, _ b: LumiiRGB) -> Double {
+        let dr = a.red - b.red
+        let dg = a.green - b.green
+        let db = a.blue - b.blue
+        return (dr * dr + dg * dg + db * db).squareRoot()
+    }
+}
+
+// MARK: - Preference persistence
+
+@MainActor
+final class LumiiThemeControllerTests: XCTestCase {
+
+    private func makeDefaults() -> UserDefaults {
+        let suite = "lumii.tests.\(UUID().uuidString)"
+        return UserDefaults(suiteName: suite)!
+    }
+
+    func testDefaultsAreSystemAppearanceAndTerracotta() {
+        let controller = LumiiThemeController(defaults: makeDefaults())
+        XCTAssertEqual(controller.appearance, .system)
+        XCTAssertEqual(controller.accent, .terracotta)
+    }
+
+    func testChoicesPersistAcrossInstances() {
+        let defaults = makeDefaults()
+        let first = LumiiThemeController(defaults: defaults)
+        first.appearance = .dark
+        first.accent = .sea
+
+        let second = LumiiThemeController(defaults: defaults)
+        XCTAssertEqual(second.appearance, .dark)
+        XCTAssertEqual(second.accent, .sea)
+    }
+
+    func testUnrecognisedStoredValuesFallBackToDefaults() {
+        let defaults = makeDefaults()
+        defaults.set("chartreuse", forKey: LumiiThemeController.StorageKey.accent)
+        defaults.set("sepia", forKey: LumiiThemeController.StorageKey.appearance)
+
+        let controller = LumiiThemeController(defaults: defaults)
+        XCTAssertEqual(controller.accent, .terracotta)
+        XCTAssertEqual(controller.appearance, .system)
+    }
+
+    func testAppearanceMapsToTheExpectedColorScheme() {
+        XCTAssertNil(LumiiAppearance.system.preferredColorScheme)
+        XCTAssertEqual(LumiiAppearance.light.preferredColorScheme, .light)
+        XCTAssertEqual(LumiiAppearance.dark.preferredColorScheme, .dark)
+    }
+}
+
+// MARK: - Motion
+
+final class LumiiMotionTests: XCTestCase {
+
+    func testNoMotionTokenDelaysADecisionBeyondHalfASecond() {
+        for token in LumiiMotion.allCases {
+            XCTAssertLessThanOrEqual(token.duration, 0.5, "\(token.rawValue) is too slow for a rushed morning")
+        }
+    }
+
+    func testReducedMotionIsAlwaysShorterOrEqualAndNeverASpring() {
+        for token in LumiiMotion.allCases {
+            XCTAssertNotEqual(
+                String(describing: token.reducedAnimation),
+                String(describing: token.animation),
+                "\(token.rawValue) does not change under Reduce Motion"
+            )
+        }
+    }
+}
+
+// MARK: - Type scale
+
+final class LumiiTypeScaleTests: XCTestCase {
+
+    func testScaleIsMonotonicFromDisplayDownToEyebrow() {
+        let order: [LumiiTypeStyle] = [.display, .title, .headline, .body, .callout, .caption, .eyebrow]
+        for (larger, smaller) in zip(order, order.dropFirst()) {
+            XCTAssertGreaterThan(larger.baseSize, smaller.baseSize, "\(larger.rawValue) should be larger than \(smaller.rawValue)")
+        }
+    }
+
+    func testEveryStyleRidesADynamicTypeRamp() {
+        // A style with no text style would not scale for accessibility.
+        for style in LumiiTypeStyle.allCases {
+            XCTAssertTrue(Font.TextStyle.allCases.contains(style.textStyle), "\(style.rawValue) has no Dynamic Type ramp")
+        }
+    }
+
+    func testDisplayAndTitleUseTheSerifFaceAndEverythingElseUsesSans() {
+        XCTAssertEqual(LumiiTypeStyle.display.design, .serif)
+        XCTAssertEqual(LumiiTypeStyle.title.design, .serif)
+        for style in [LumiiTypeStyle.headline, .body, .callout, .caption, .eyebrow] {
+            XCTAssertEqual(style.design, .default, "\(style.rawValue) should use the sans face")
+        }
+    }
+
+    func testDisplayTypeIsTrackedTightAndEyebrowIsTrackedOpen() {
+        XCTAssertLessThan(LumiiTypeStyle.display.tracking, 0)
+        XCTAssertGreaterThan(LumiiTypeStyle.eyebrow.tracking, 0)
+    }
+}

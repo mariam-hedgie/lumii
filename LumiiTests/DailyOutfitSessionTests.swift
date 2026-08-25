@@ -6,7 +6,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: completeCloset)
             .submit(
                 request: " \n\t ",
-                styleRequest: StyleRequest(needsWarmLayer: false, requiresShoes: false)
+                requirements: OutfitRequirements(needsWarmLayer: false, requiresShoes: false)
             )
 
         XCTAssertEqual(outcome, .invalidRequest)
@@ -18,14 +18,14 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: completeCloset)
             .submit(
                 request: request,
-                styleRequest: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+                requirements: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
             )
 
-        guard case let .outfit(originalRequest, recommendation) = outcome else {
+        guard case let .outfit(styleRequest, recommendation) = outcome else {
             return XCTFail("Expected an outfit for a complete clean closet.")
         }
 
-        XCTAssertEqual(originalRequest, request)
+        XCTAssertEqual(styleRequest.originalText, request)
         XCTAssertEqual(
             recommendation.items.map(\.name),
             ["White scoop", "Dark jeans", "Cream cardigan", "Black boots"]
@@ -38,7 +38,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: closet)
             .submit(
                 request: "I need an outfit",
-                styleRequest: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+                requirements: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
             )
 
         XCTAssertEqual(outcome, .needsCapture(role: .top))
@@ -50,7 +50,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: closet)
             .submit(
                 request: "I need an outfit",
-                styleRequest: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+                requirements: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
             )
 
         XCTAssertEqual(outcome, .needsCapture(role: .bottom))
@@ -62,7 +62,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: closet)
             .submit(
                 request: "It will get cold later",
-                styleRequest: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+                requirements: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
             )
 
         XCTAssertEqual(outcome, .needsCapture(role: .layer))
@@ -74,7 +74,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: closet)
             .submit(
                 request: "I need an outfit",
-                styleRequest: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+                requirements: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
             )
 
         XCTAssertEqual(outcome, .needsCapture(role: .shoes))
@@ -86,7 +86,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: closet)
             .submit(
                 request: "A quick daytime outfit",
-                styleRequest: StyleRequest(needsWarmLayer: false, requiresShoes: true)
+                requirements: OutfitRequirements(needsWarmLayer: false, requiresShoes: true)
             )
 
         assertOutfit(outcome)
@@ -98,7 +98,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: closet)
             .submit(
                 request: "A quick daytime outfit",
-                styleRequest: StyleRequest(needsWarmLayer: true, requiresShoes: false)
+                requirements: OutfitRequirements(needsWarmLayer: true, requiresShoes: false)
             )
 
         assertOutfit(outcome)
@@ -115,7 +115,7 @@ final class DailyOutfitSessionTests: XCTestCase {
         let outcome = DailyOutfitSession(closet: closet)
             .submit(
                 request: "I need an outfit",
-                styleRequest: StyleRequest(needsWarmLayer: false, requiresShoes: true)
+                requirements: OutfitRequirements(needsWarmLayer: false, requiresShoes: true)
             )
 
         XCTAssertEqual(outcome, .needsCapture(role: .top))

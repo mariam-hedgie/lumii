@@ -109,12 +109,12 @@ private struct TodayHomeView: View {
     @ViewBuilder
     private var content: some View {
         switch outcome {
-        case .outfit(let originalRequest, let recommendation):
+        case .outfit(let request, let recommendation):
             OutfitRevealView(
-                originalRequest: originalRequest,
+                originalRequest: request.originalText,
                 recommendation: recommendation,
                 isSaved: isCurrentOutfitSaved,
-                onKeep: { saveOutfit(originalRequest: originalRequest, recommendation: recommendation) }
+                onKeep: { saveOutfit(originalRequest: request.originalText, recommendation: recommendation) }
             )
         case .needsCapture(let role):
             CaptureRecoveryView(role: role)
@@ -164,7 +164,7 @@ private struct TodayHomeView: View {
         isCurrentOutfitSaved = false
         outcome = DailyOutfitSession(closet: closet).submit(
             request: request,
-            styleRequest: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+            requirements: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
         )
     }
 
@@ -247,7 +247,7 @@ private struct CaptureRecoveryView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("One piece, then we can build.")
                 .font(.largeTitle.weight(.semibold))
-            Text("Add a clean \(role.rawValue) so Lumii can make this outfit credible.")
+            Text("Add a clean \(role.displayName.lowercased()) so Lumii can make this outfit credible.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
             HStack {

@@ -1,0 +1,63 @@
+import Foundation
+
+/// The closet on disk: one local JSON file, written with complete file
+/// protection, never leaving the device.
+public struct LocalClosetRepository: ClosetStoring {
+    public let fileURL: URL
+
+    public init(fileURL: URL) {
+        self.fileURL = fileURL
+    }
+
+    public static func applicationDefault(fileManager: FileManager = .default) -> LocalClosetRepository {
+        let directory = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Lumii", isDirectory: true)
+        return LocalClosetRepository(fileURL: directory.appendingPathComponent("closet.json"))
+    }
+
+    public func load() throws -> [ClosetItem] {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            return []
+        }
+
+        return try JSONDecoder().decode([ClosetItem].self, from: Data(contentsOf: fileURL))
+    }
+
+    public func save(_ items: [ClosetItem]) throws {
+        let directory = fileURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let data = try JSONEncoder().encode(items)
+        try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+    }
+}
+
+/// Saved looks on disk, appended to a single local file.
+public struct LocalOutfitRepository: OutfitStoring {
+    public let fileURL: URL
+
+    public init(fileURL: URL) {
+        self.fileURL = fileURL
+    }
+
+    public static func applicationDefault(fileManager: FileManager = .default) -> LocalOutfitRepository {
+        let directory = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Lumii", isDirectory: true)
+        return LocalOutfitRepository(fileURL: directory.appendingPathComponent("outfits.json"))
+    }
+
+    public func load() throws -> [SavedOutfit] {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            return []
+        }
+
+        return try JSONDecoder().decode([SavedOutfit].self, from: Data(contentsOf: fileURL))
+    }
+
+    public func save(_ outfit: SavedOutfit) throws {
+        let directory = fileURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let existing = try load()
+        let data = try JSONEncoder().encode(existing + [outfit])
+        try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+    }
+}

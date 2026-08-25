@@ -12,7 +12,7 @@ UI suite, then a commit. A wave is not `DONE` until its gate passes.
 
 | ID | Task | Directory | Status |
 |---|---|---|---|
-| W1-A | Warm-editorial design system: colour/type/spacing/motion/elevation tokens, light+dark+system, user accent colour, Dynamic Type, contrast-checked | `Lumii/DesignSystem/` | RUNNING |
+| W1-A | Warm-editorial design system: colour/type/spacing/motion/elevation tokens, light+dark+system, user accent colour, Dynamic Type, contrast-checked | `Lumii/DesignSystem/` | DONE (pending wave gate) |
 | W1-B | Domain model: closet graph with roles/provenance/confidence, outfit dependency graph, style request with extracted editable constraints, feedback, reference, lookbook, availability | `Lumii/Domain/` | RUNNING |
 | W1-C | Learning write-ups on CV, NLP and design as actually implemented here | `docs/learning/` | MOVED to Wave 5 (documents real code) |
 
@@ -61,3 +61,17 @@ and shopping evidence · personal-photo try-on and body model · Android/Flutter
 iPad/Mac layouts · release infrastructure.
 
 Each gets a decision brief in `docs/overnight/parked/`.
+
+---
+
+## Integration debts
+
+Raised by a completed agent, owed by a later wave. Do not drop these.
+
+| From | Owed by | Debt |
+|---|---|---|
+| W1-A | W3-A | `LumiiApp.swift` must apply `.lumiiTheme(controller)` at the root. It currently hardcodes `.preferredColorScheme(nil)`, its own gradient, `Color.black` and `.white`, so the stored appearance/accent preference is **not** applied app-wide yet. |
+| W1-A | W3-E | Route to `DesignSystemGallery()` from Settings so the system is reviewable in-app. |
+| W1-A | W2-B / W3-B | `UncertaintyLabel` defines presentation-level `LumiiConfidence` / `LumiiClaimSource` separate from Domain's provenance types (deliberate, to avoid colliding with in-flight Domain work). Needs a small mapping at the view boundary once Domain settles. |
+| W1-A | W5-C | Unverified by observation: AX5 Dynamic Type sizes, VoiceOver pass, Reduce Motion visual check. Written and unit-tested, not seen. |
+| W1-A | W5-A | Only 4 test classes were run by the agent, not the full suite. The wave gate must run everything. |

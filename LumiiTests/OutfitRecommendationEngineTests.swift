@@ -13,7 +13,7 @@ final class OutfitRecommendationEngineTests: XCTestCase {
 
         let recommendation = OutfitRecommendationEngine().recommend(
             from: items,
-            for: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+            for: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
         )
 
         XCTAssertEqual(recommendation?.items.map(\.name), ["White scoop", "Dark jeans", "Cream cardigan", "Black boots"])
@@ -27,7 +27,7 @@ final class OutfitRecommendationEngineTests: XCTestCase {
 
         let recommendation = OutfitRecommendationEngine().recommend(
             from: items,
-            for: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+            for: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
         )
 
         XCTAssertNil(recommendation)
@@ -44,7 +44,7 @@ final class OutfitRecommendationEngineTests: XCTestCase {
 
         let recommendation = OutfitRecommendationEngine().recommend(
             from: items,
-            for: StyleRequest(needsWarmLayer: false, requiresShoes: true)
+            for: OutfitRequirements(needsWarmLayer: false, requiresShoes: true)
         )
 
         XCTAssertEqual(recommendation?.items.map(\.name), ["Clean top", "Clean trousers", "Clean loafers"])
@@ -59,7 +59,7 @@ final class OutfitRecommendationEngineTests: XCTestCase {
 
         let recommendation = OutfitRecommendationEngine().recommend(
             from: items,
-            for: StyleRequest(needsWarmLayer: false, requiresShoes: true)
+            for: OutfitRequirements(needsWarmLayer: false, requiresShoes: true)
         )
 
         XCTAssertNil(recommendation)
@@ -75,7 +75,7 @@ final class OutfitRecommendationEngineTests: XCTestCase {
 
         let recommendation = OutfitRecommendationEngine().recommend(
             from: items,
-            for: StyleRequest(needsWarmLayer: false, requiresShoes: false)
+            for: OutfitRequirements(needsWarmLayer: false, requiresShoes: false)
         )
 
         XCTAssertEqual(recommendation?.items.map(\.name), ["White tank", "Straight jeans"])
@@ -95,7 +95,7 @@ final class OutfitRecommendationEngineTests: XCTestCase {
 
         let recommendation = OutfitRecommendationEngine().recommend(
             from: items,
-            for: StyleRequest(needsWarmLayer: true, requiresShoes: true)
+            for: OutfitRequirements(needsWarmLayer: true, requiresShoes: true)
         )
 
         XCTAssertEqual(recommendation?.items.map(\.name), ["First top", "First bottom", "First layer", "First shoes"])
