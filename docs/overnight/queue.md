@@ -20,9 +20,9 @@ UI suite, then a commit. A wave is not `DONE` until its gate passes.
 
 | ID | Task | Directory | Status |
 |---|---|---|---|
-| W2-A | `StyleIntelligence`: FoundationModels parser turning a compound request into editable constraints + a deterministic fallback parser. Never writes permanent preferences. | `Lumii/Intelligence/` | RUNNING |
-| W2-B | Garment vision: subject segmentation, background cleanup, dominant-colour extraction, attribute proposals with confidence, capture-quality signals. Proposals only, never asserted fact. | `Lumii/Vision/` | RUNNING |
-| W2-C | Recommendation engine v2: scored complete-outfit selection over the dependency graph, honouring availability, warmth/layering, constraints, session overrides; emits reasons and caveats | `Lumii/Domain/Recommendation/` | RUNNING |
+| W2-A | `StyleIntelligence`: FoundationModels parser turning a compound request into editable constraints + a deterministic fallback parser. Never writes permanent preferences. | `Lumii/Intelligence/` | BLOCKED — session limit |
+| W2-B | Garment vision: subject segmentation, background cleanup, dominant-colour extraction, attribute proposals with confidence, capture-quality signals. Proposals only, never asserted fact. | `Lumii/Vision/` | BLOCKED — session limit |
+| W2-C | Recommendation engine v2: scored complete-outfit selection over the dependency graph, honouring availability, warmth/layering, constraints, session overrides; emits reasons and caveats | `Lumii/Domain/Recommendation/` | BLOCKED — session limit |
 
 ## Wave 3 — the daily loop (UI)
 
@@ -75,3 +75,27 @@ Raised by a completed agent, owed by a later wave. Do not drop these.
 | W1-A | W2-B / W3-B | `UncertaintyLabel` defines presentation-level `LumiiConfidence` / `LumiiClaimSource` separate from Domain's provenance types (deliberate, to avoid colliding with in-flight Domain work). Needs a small mapping at the view boundary once Domain settles. |
 | W1-A | W5-C | Unverified by observation: AX5 Dynamic Type sizes, VoiceOver pass, Reduce Motion visual check. Written and unit-tested, not seen. |
 | W1-A | W5-A | Only 4 test classes were run by the agent, not the full suite. The wave gate must run everything. |
+
+---
+
+## Run interruption — 2026-08-24 23:25
+
+All three Wave 2 agents were terminated mid-write by a session usage limit
+that resets at **03:10 America/Los_Angeles**. They had finished reading and
+had begun writing.
+
+**State left behind, deliberately:**
+
+- `main` builds clean and its full unit suite passes. Wave 1 is committed.
+- The partial Wave 2 work is preserved on branch **`wip/wave-2-partial`**
+  (7 files: colour science, colour clustering, colour naming, garment
+  construction, and four Intelligence files). That branch **does not build** —
+  `StyleIntelligence.swift` references `FollowUpUnderstanding` and
+  `LookContext`, which were never written.
+- The partial work was kept OFF `main` because synchronized folders
+  auto-include every file in the target, so a half-written file breaks the
+  whole build.
+
+**On resume:** relaunch W2-A, W2-B and W2-C, pointing each at its files on
+`wip/wave-2-partial` as a starting point rather than restarting from nothing.
+Cherry-pick or merge the finished result back to `main` only once it builds.
