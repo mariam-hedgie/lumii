@@ -12,17 +12,17 @@ UI suite, then a commit. A wave is not `DONE` until its gate passes.
 
 | ID | Task | Directory | Status |
 |---|---|---|---|
-| W1-A | Warm-editorial design system: colour/type/spacing/motion/elevation tokens, light+dark+system, user accent colour, Dynamic Type, contrast-checked | `Lumii/DesignSystem/` | DONE (pending wave gate) |
-| W1-B | Domain model: closet graph with roles/provenance/confidence, outfit dependency graph, style request with extracted editable constraints, feedback, reference, lookbook, availability | `Lumii/Domain/` | RUNNING |
+| W1-A | Warm-editorial design system: colour/type/spacing/motion/elevation tokens, light+dark+system, user accent colour, Dynamic Type, contrast-checked | `Lumii/DesignSystem/` | DONE |
+| W1-B | Domain model: closet graph with roles/provenance/confidence, outfit dependency graph, style request with extracted editable constraints, feedback, reference, lookbook, availability | `Lumii/Domain/` | DONE |
 | W1-C | Learning write-ups on CV, NLP and design as actually implemented here | `docs/learning/` | MOVED to Wave 5 (documents real code) |
 
 ## Wave 2 — intelligence (parallel, disjoint)
 
 | ID | Task | Directory | Status |
 |---|---|---|---|
-| W2-A | `StyleIntelligence`: FoundationModels parser turning a compound request into editable constraints + a deterministic fallback parser. Never writes permanent preferences. | `Lumii/Intelligence/` | TODO |
-| W2-B | Garment vision: subject segmentation, background cleanup, dominant-colour extraction, attribute proposals with confidence, capture-quality signals. Proposals only, never asserted fact. | `Lumii/Vision/` | TODO |
-| W2-C | Recommendation engine v2: scored complete-outfit selection over the dependency graph, honouring availability, warmth/layering, constraints, session overrides; emits reasons and caveats | `Lumii/Domain/Recommendation/` | TODO |
+| W2-A | `StyleIntelligence`: FoundationModels parser turning a compound request into editable constraints + a deterministic fallback parser. Never writes permanent preferences. | `Lumii/Intelligence/` | RUNNING |
+| W2-B | Garment vision: subject segmentation, background cleanup, dominant-colour extraction, attribute proposals with confidence, capture-quality signals. Proposals only, never asserted fact. | `Lumii/Vision/` | RUNNING |
+| W2-C | Recommendation engine v2: scored complete-outfit selection over the dependency graph, honouring availability, warmth/layering, constraints, session overrides; emits reasons and caveats | `Lumii/Domain/Recommendation/` | RUNNING |
 
 ## Wave 3 — the daily loop (UI)
 
