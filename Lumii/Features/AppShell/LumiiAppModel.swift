@@ -21,6 +21,7 @@ public final class LumiiAppModel {
         let lookbooks: [Lookbook]
         let references: [StyleReference]
         let styleSystem: PersonalStyleSystem
+        let feedback: FeedbackLedger
     }
 
     // MARK: Shared state
@@ -122,6 +123,11 @@ public final class LumiiAppModel {
         } catch {
             storageProblem = "Lumii could not read your saved looks. Anything you keep now will still be written."
         }
+        do {
+            feedback = try outfitStore.loadFeedback()
+        } catch {
+            storageProblem = "Lumii could not read your saved reflections. Anything you record now will still be written."
+        }
     }
 
     // MARK: Closet writes
@@ -200,6 +206,16 @@ public final class LumiiAppModel {
 
     public func record(_ entry: WearFeedback) {
         feedback.record(entry)
+        if entry.wasWorn, let outfit = savedOutfits.first(where: { $0.id == entry.outfitID }) {
+            for itemID in outfit.itemIDs {
+                recordWear(of: itemID, at: entry.recordedAt)
+            }
+        }
+        do {
+            try outfitStore.saveFeedback(feedback)
+        } catch {
+            storageProblem = "Lumii could not save that reflection yet. It is still here for this session — please try again."
+        }
     }
 
     /// A portable snapshot made only when the user explicitly exports it.
@@ -211,7 +227,8 @@ public final class LumiiAppModel {
             savedOutfits: savedOutfits,
             lookbooks: lookbooks,
             references: references,
-            styleSystem: styleSystem
+            styleSystem: styleSystem,
+            feedback: feedback
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

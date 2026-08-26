@@ -60,4 +60,24 @@ public struct LocalOutfitRepository: OutfitStoring {
         let data = try JSONEncoder().encode(existing + [outfit])
         try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
     }
+
+    /// Reflections are stored separately from outfit snapshots. The missing
+    /// sibling file is the safe migration path for existing saved looks.
+    public func loadFeedback() throws -> FeedbackLedger {
+        guard FileManager.default.fileExists(atPath: feedbackFileURL.path) else {
+            return FeedbackLedger()
+        }
+        return try JSONDecoder().decode(FeedbackLedger.self, from: Data(contentsOf: feedbackFileURL))
+    }
+
+    public func saveFeedback(_ feedback: FeedbackLedger) throws {
+        let directory = feedbackFileURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let data = try JSONEncoder().encode(feedback)
+        try data.write(to: feedbackFileURL, options: [.atomic, .completeFileProtection])
+    }
+
+    private var feedbackFileURL: URL {
+        fileURL.deletingLastPathComponent().appendingPathComponent("outfit-feedback.json")
+    }
 }
