@@ -9,6 +9,7 @@ import SwiftUI
 public struct LumiiChip: View {
     @Environment(\.lumiiTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public enum Tone: Sendable, Hashable, CaseIterable {
         case neutral
@@ -67,8 +68,30 @@ public struct LumiiChip: View {
         }
     }
 
+    /// Whether the person has chosen an accessibility text size.
+    ///
+    /// A chip normally refuses to wrap: a two-word tag broken across lines
+    /// reads as a layout accident, so the label is one line and the capsule
+    /// hugs it. That promise is keepable at ordinary sizes and not at large
+    /// ones — "sample piece — not yours" on one line at AX5 wants 549pt on a
+    /// 402pt phone, which is how the whole closet screen came to ask for 715pt
+    /// of width and lay its search field out off the left edge.
+    ///
+    /// So the promise is kept where it can be kept and released where keeping
+    /// it would push content off the screen. Text always wins over shape.
+    private var isWrapping: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    /// A capsule drawn around two or three wrapped lines reads as a lozenge
+    /// with a bulge, so the wrapped chip becomes a rounded rectangle. Same
+    /// token family, same tone, a shape that fits the text it now holds.
+    private var shape: AnyInsettableShape {
+        isWrapping
+            ? AnyInsettableShape(RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous))
+            : AnyInsettableShape(Capsule(style: .continuous))
+    }
+
     private var label: some View {
-        HStack(spacing: LumiiSpace.xxs) {
+        HStack(alignment: .firstTextBaseline, spacing: LumiiSpace.xxs) {
             if let symbolName {
                 Image(systemName: symbolName)
                     .font(.caption2.weight(.semibold))
@@ -76,17 +99,17 @@ public struct LumiiChip: View {
             }
             Text(title)
                 .lumiiFont(.caption)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .lineLimit(isWrapping ? nil : 1)
+                .fixedSize(horizontal: !isWrapping, vertical: isWrapping)
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, LumiiSpace.sm)
         .padding(.vertical, LumiiSpace.xs)
         .background {
-            Capsule(style: .continuous).fill(background)
+            shape.fill(background)
         }
         .overlay {
-            Capsule(style: .continuous).strokeBorder(border, lineWidth: 1)
+            shape.strokeBorder(border, lineWidth: 1)
         }
         .lumiiAnimation(.quick, value: isSelected)
     }
@@ -96,7 +119,7 @@ public struct LumiiChip: View {
             Button(action: action) {
                 label
                     .frame(minHeight: LumiiSpace.minimumTouchTarget)
-                    .contentShape(Capsule(style: .continuous))
+                    .contentShape(shape)
             }
             .buttonStyle(ChipPressStyle(reduceMotion: reduceMotion))
             .accessibilityAddTraits(isSelected ? [.isSelected] : [])
@@ -115,4 +138,23 @@ private struct ChipPressStyle: ButtonStyle {
             .opacity(configuration.isPressed ? 0.85 : 1)
             .animation(LumiiMotion.immediate.animation(reduceMotion: reduceMotion), value: configuration.isPressed)
     }
+}
+
+
+/// A type-erased `InsettableShape`, so a chip can choose its outline at runtime
+/// and still use `strokeBorder`, which insets the stroke rather than straddling
+/// the edge. `AnyShape` alone would lose the insettable conformance and force
+/// `stroke`, which puts half the line outside the fill.
+struct AnyInsettableShape: InsettableShape {
+    private let makePath: @Sendable (CGRect) -> Path
+    private let makeInset: @Sendable (CGFloat) -> AnyInsettableShape
+
+    init<S: InsettableShape & Sendable>(_ shape: S) {
+        makePath = { shape.path(in: $0) }
+        makeInset = { AnyInsettableShape(shape.inset(by: $0)) }
+    }
+
+    func path(in rect: CGRect) -> Path { makePath(rect) }
+
+    func inset(by amount: CGFloat) -> AnyInsettableShape { makeInset(amount) }
 }

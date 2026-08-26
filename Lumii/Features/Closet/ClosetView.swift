@@ -182,35 +182,46 @@ public struct ClosetView: View {
                 .textFieldStyle(.roundedBorder)
                 .accessibilityLabel("search your closet")
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: LumiiSpace.xs) {
-                    LumiiChip("wearable now", tone: wearableOnly ? .accent : .neutral, isSelected: wearableOnly) {
-                        wearableOnly.toggle()
-                    }
-                    LumiiChip("favourites", symbolName: "heart", tone: favouritesOnly ? .accent : .neutral, isSelected: favouritesOnly) {
-                        favouritesOnly.toggle()
-                    }
-                    Menu(selectedSeason?.displayName ?? "all seasons") {
-                        Button("all seasons") { selectedSeason = nil }
-                        ForEach(ConfirmedSeason.allCases, id: \.self) { season in
-                            Button(season.displayName) { selectedSeason = season }
-                        }
-                    }
-                    .buttonStyle(.lumiiSecondary)
-                    Menu(selectedCategory?.displayName ?? "all categories") {
-                        Button("all categories") { selectedCategory = nil }
-                        ForEach(ClosetCategory.allCases, id: \.self) { category in
-                            Button(category.displayName) { selectedCategory = category }
-                        }
-                    }
-                    .buttonStyle(.lumiiSecondary)
-                    Menu(sort.displayName) {
-                        ForEach(ClosetSort.allCases, id: \.self) { option in
-                            Button(option.displayName) { sort = option }
-                        }
-                    }
-                    .buttonStyle(.lumiiSecondary)
+            // These wrap rather than scrolling sideways.
+            //
+            // They were in a horizontal `ScrollView`, which had two problems.
+            // The measurable one: a horizontal scroll view's ideal width is its
+            // content, so at AX5 the whole closet screen asked for 715pt on a
+            // 402pt phone and laid its search field out from x=-137. The one a
+            // person would feel: filters they have to drag a row sideways to
+            // find, exactly when large type has already pushed most of them off
+            // screen.
+            //
+            // `LumiiFlowLayout` is what every other chip row in Lumii already
+            // uses — Search, capture, piece detail, the reflection form. The
+            // closet was the only screen that had gone its own way.
+            LumiiFlowLayout {
+                LumiiChip("wearable now", tone: wearableOnly ? .accent : .neutral, isSelected: wearableOnly) {
+                    wearableOnly.toggle()
                 }
+                LumiiChip("favourites", symbolName: "heart", tone: favouritesOnly ? .accent : .neutral, isSelected: favouritesOnly) {
+                    favouritesOnly.toggle()
+                }
+                Menu(selectedSeason?.displayName ?? "all seasons") {
+                    Button("all seasons") { selectedSeason = nil }
+                    ForEach(ConfirmedSeason.allCases, id: \.self) { season in
+                        Button(season.displayName) { selectedSeason = season }
+                    }
+                }
+                .buttonStyle(.lumiiSecondary)
+                Menu(selectedCategory?.displayName ?? "all categories") {
+                    Button("all categories") { selectedCategory = nil }
+                    ForEach(ClosetCategory.allCases, id: \.self) { category in
+                        Button(category.displayName) { selectedCategory = category }
+                    }
+                }
+                .buttonStyle(.lumiiSecondary)
+                Menu(sort.displayName) {
+                    ForEach(ClosetSort.allCases, id: \.self) { option in
+                        Button(option.displayName) { sort = option }
+                    }
+                }
+                .buttonStyle(.lumiiSecondary)
             }
         }
     }
