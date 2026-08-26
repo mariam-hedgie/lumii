@@ -22,6 +22,23 @@ final class ClosetItemDraftTests: XCTestCase {
         XCTAssertEqual(item.lastWornAt, wornAt.addingTimeInterval(86_400))
     }
 
+    @MainActor
+    func testAppModelChangesWardrobeMemoryOnlyThroughExplicitActions() {
+        let item = ClosetItem(name: "Cream cardigan", category: .layer)
+        let model = LumiiAppModel.preview(closet: [item])
+        let date = Date(timeIntervalSinceReferenceDate: 780_000_000)
+
+        model.toggleFavourite(itemID: item.id)
+        model.setConfirmedSeasons([.autumn, .winter], for: item.id)
+        model.recordWear(of: item.id, at: date)
+
+        let changed = try! XCTUnwrap(model.closet.first)
+        XCTAssertTrue(changed.isFavourite)
+        XCTAssertEqual(changed.confirmedSeasons, [.autumn, .winter])
+        XCTAssertEqual(changed.wearCount, 1)
+        XCTAssertEqual(changed.lastWornAt, date)
+    }
+
     func testValidatedItemPreservesOriginalUserNoteAndEditableFields() throws {
         let draft = ClosetItemDraft(
             name: "  Dusty rose lace cami  ",
