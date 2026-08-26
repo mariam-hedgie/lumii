@@ -33,7 +33,7 @@ intimate-fit data, and virtual try-on.
 | Explicit memory controls | `3953032` | `ad2dd1e` |
 | Local feedback persistence | `b20c01c` | `0193593` |
 | Saved-look history and Memory navigation | `ac80dfe` | `1d9a0d9` |
-| Indeterminate capture refusal and final gate repair | Existing failing capture fixture run on 2026-08-26 | pending final commit |
+| Indeterminate capture refusal and final gate repair | Existing failing capture fixture run on 2026-08-26 | `c394ef8` |
 
 ## Validation completed on 2026-08-26
 
@@ -50,5 +50,5 @@ unit and UI targets above are the valid final gate.
 
 ## Next safe step
 
-Commit and push the final capture-quality/test-isolation checkpoint, then begin
-the next substantial wave only with a new written plan under `docs/overnight/`.
+Begin the next substantial wave only with a new written plan under
+`docs/overnight/`; do not carry forward undocumented scope.

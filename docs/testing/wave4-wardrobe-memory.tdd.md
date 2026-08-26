@@ -36,3 +36,5 @@ On 2026-08-26, iPhone 17 Pro / iOS Simulator 26.5:
 UI tests launch with `-resetLumiiLocalClosetForTesting`; the app responds only
 to that test-only launch argument by using an in-memory preview model. It does
 not delete or reset a person's local data.
+
+The final repair and test-isolation checkpoint is `c394ef8`.
