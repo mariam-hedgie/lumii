@@ -3,6 +3,19 @@ import XCTest
 
 /// Lumii learns only from feedback the user released. Silence is not consent.
 final class FeedbackLearningPermissionTests: XCTestCase {
+    func testLocalOutfitRepositoryRoundTripsPrivateFeedback() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("lumii-feedback-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let repository = LocalOutfitRepository(fileURL: directory.appendingPathComponent("outfits.json"))
+        var feedback = WearFeedback(outfitID: UUID(), wasWorn: true, note: "comfortable all day")
+        feedback.grantLearningPermission()
+
+        try repository.saveFeedback(FeedbackLedger(entries: [feedback]))
+
+        XCTAssertEqual(try repository.loadFeedback(), FeedbackLedger(entries: [feedback]))
+    }
+
 
     func testFeedbackDefaultsToNotBeingLearnableFrom() {
         let feedback = WearFeedback(outfitID: UUID(), wasWorn: true, note: "great until the walk home")
