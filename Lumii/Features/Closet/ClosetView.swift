@@ -21,6 +21,9 @@ public struct ClosetView: View {
     @State private var query = ""
     @State private var selectedCategory: ClosetCategory?
     @State private var wearableOnly = false
+    @State private var favouritesOnly = false
+    @State private var selectedSeason: ConfirmedSeason?
+    @State private var sort = ClosetSort.default
 
     private let mission: CaptureMission
 
@@ -182,10 +185,26 @@ public struct ClosetView: View {
                     LumiiChip("wearable now", tone: wearableOnly ? .accent : .neutral, isSelected: wearableOnly) {
                         wearableOnly.toggle()
                     }
+                    LumiiChip("favourites", symbolName: "heart", tone: favouritesOnly ? .accent : .neutral, isSelected: favouritesOnly) {
+                        favouritesOnly.toggle()
+                    }
+                    Menu(selectedSeason?.displayName.lowercased() ?? "all seasons") {
+                        Button("all seasons") { selectedSeason = nil }
+                        ForEach(ConfirmedSeason.allCases, id: \.self) { season in
+                            Button(season.displayName.lowercased()) { selectedSeason = season }
+                        }
+                    }
+                    .buttonStyle(.lumiiSecondary)
                     Menu(selectedCategory?.displayName.lowercased() ?? "all categories") {
                         Button("all categories") { selectedCategory = nil }
                         ForEach(ClosetCategory.allCases, id: \.self) { category in
                             Button(category.displayName.lowercased()) { selectedCategory = category }
+                        }
+                    }
+                    .buttonStyle(.lumiiSecondary)
+                    Menu(sort.displayName) {
+                        ForEach(ClosetSort.allCases, id: \.self) { option in
+                            Button(option.displayName) { sort = option }
                         }
                     }
                     .buttonStyle(.lumiiSecondary)
@@ -246,13 +265,15 @@ public struct ClosetView: View {
     }
 
     private func filtered(_ pieces: [ClosetItem]) -> [ClosetItem] {
-        pieces.filter { item in
+        let matches = pieces.filter { item in
             let matchesWords = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 || item.name.localizedCaseInsensitiveContains(query)
                 || item.originalNote.localizedCaseInsensitiveContains(query)
             let matchesCategory = selectedCategory == nil || item.category == selectedCategory
-            return matchesWords && matchesCategory && (!wearableOnly || item.isWearableToday)
+            let matchesSeason = selectedSeason == nil || item.confirmedSeasons.contains(selectedSeason!)
+            return matchesWords && matchesCategory && matchesSeason && (!wearableOnly || item.isWearableToday) && (!favouritesOnly || item.isFavourite)
         }
+        return sort.apply(to: matches)
     }
 
     // MARK: The one primary action
@@ -265,6 +286,32 @@ public struct ClosetView: View {
             .padding(.horizontal, LumiiSpace.screenMargin)
             .padding(.vertical, LumiiSpace.sm)
             .background(.bar)
+    }
+}
+
+private enum ClosetSort: String, CaseIterable {
+    case `default`, recentlyWorn, leastRecentlyWorn, mostWorn, favourites
+
+    var displayName: String {
+        switch self {
+        case .default: "default order"
+        case .recentlyWorn: "recently worn"
+        case .leastRecentlyWorn: "least recently worn"
+        case .mostWorn: "most worn"
+        case .favourites: "favourites first"
+        }
+    }
+
+    func apply(to pieces: [ClosetItem]) -> [ClosetItem] {
+        pieces.sorted { left, right in
+            switch self {
+            case .default: return left.addedAt < right.addedAt
+            case .recentlyWorn: return (left.lastWornAt ?? .distantPast) > (right.lastWornAt ?? .distantPast)
+            case .leastRecentlyWorn: return (left.lastWornAt ?? .distantPast) < (right.lastWornAt ?? .distantPast)
+            case .mostWorn: return left.wearCount == right.wearCount ? left.addedAt < right.addedAt : left.wearCount > right.wearCount
+            case .favourites: return left.isFavourite == right.isFavourite ? left.addedAt < right.addedAt : left.isFavourite
+            }
+        }
     }
 }
 

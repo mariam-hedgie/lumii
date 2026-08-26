@@ -44,6 +44,7 @@ struct ClosetPieceDetailView: View {
                     if isSample { sampleNotice }
                     nameField
                     availabilityPicker
+                    memoryPanel
                     warmthPanel
                     colourPanel
                     notePanel
@@ -169,6 +170,40 @@ struct ClosetPieceDetailView: View {
     }
 
     // MARK: Warmth
+
+    private var memoryPanel: some View {
+        VStack(alignment: .leading, spacing: LumiiSpace.sm) {
+            Text("WARDROBE MEMORY")
+                .lumiiFont(.eyebrow)
+                .foregroundStyle(theme.textTertiary)
+
+            LumiiChip(draft.isFavourite ? "favourite" : "add to favourites", symbolName: draft.isFavourite ? "heart.fill" : "heart") {
+                draft.isFavourite.toggle()
+            }
+
+            Text(draft.wearCount == 0 ? "No wears recorded yet." : "Worn \(draft.wearCount) time\(draft.wearCount == 1 ? "" : "s").")
+                .lumiiFont(.caption)
+                .foregroundStyle(theme.textSecondary)
+
+            Text("SEASONS YOU CONFIRM")
+                .lumiiFont(.eyebrow)
+                .foregroundStyle(theme.textTertiary)
+            LumiiFlowLayout {
+                ForEach(ConfirmedSeason.allCases, id: \.self) { season in
+                    LumiiChip(season.displayName.lowercased(), tone: .neutral, isSelected: draft.confirmedSeasons.contains(season)) {
+                        if draft.confirmedSeasons.contains(season) {
+                            draft.confirmedSeasons.remove(season)
+                        } else {
+                            draft.confirmedSeasons.insert(season)
+                        }
+                    }
+                }
+            }
+            Text(draft.confirmedSeasons.isEmpty ? "No season is assumed." : "Only these user-confirmed seasons are used in browsing.")
+                .lumiiFont(.caption)
+                .foregroundStyle(theme.textSecondary)
+        }
+    }
 
     private var warmthPanel: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {

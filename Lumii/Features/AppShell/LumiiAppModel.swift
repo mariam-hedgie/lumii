@@ -142,6 +142,20 @@ public final class LumiiAppModel {
         persistCloset()
     }
 
+    /// All wardrobe-memory writes are deliberate user actions. Nothing in
+    /// recommendations, sample data, or an omitted reflection calls these.
+    public func toggleFavourite(itemID: UUID) {
+        mutateItem(itemID) { $0.isFavourite.toggle() }
+    }
+
+    public func setConfirmedSeasons(_ seasons: Set<ConfirmedSeason>, for itemID: UUID) {
+        mutateItem(itemID) { $0.confirmedSeasons = seasons }
+    }
+
+    public func recordWear(of itemID: UUID, at date: Date = Date()) {
+        mutateItem(itemID) { $0.recordWear(at: date) }
+    }
+
     /// Replaces the whole closet — used by "start from the sample closet" and
     /// by Settings' data controls. Always an explicit user action.
     public func replaceCloset(with items: [ClosetItem]) {
@@ -213,6 +227,12 @@ public final class LumiiAppModel {
         } catch {
             storageProblem = "Lumii could not save that change yet. It is still here for this session — please try again."
         }
+    }
+
+    private func mutateItem(_ itemID: UUID, _ action: (inout ClosetItem) -> Void) {
+        guard let index = closet.firstIndex(where: { $0.id == itemID }) else { return }
+        action(&closet[index])
+        persistCloset()
     }
 }
 

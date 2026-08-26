@@ -14,12 +14,12 @@
 
 | available now | intentionally not claimed yet |
 |---|---|
-| name/note search | most-worn sorting |
-| wearable-now filter | favourites |
-| category filter | season filters |
-| piece availability shown in the list | “not worn recently” sorting |
+| name/note search | subcategory/sleeve facets (not captured yet) |
+| wearable-now filter | inferred seasons or favourites |
+| category and confirmed-season filters | any calendar/weather history |
+| piece availability shown in the list | cloud/sync history |
 
-The right-hand features require a real wear-history and favourites model. They are not simulated from sample data. The next closet increment should add explicit **worn / favourite / last worn** records first, then provide shopping-style sort and nested facets such as tops → short sleeve → colour.
+Favourites, wear count, last-worn date, and season tags are local fields which a person confirms or records explicitly. Closet supports favourites and confirmed-season filters plus recently worn, least recently worn, most worn, and favourites-first sorting. Unknown dates/seasons remain visible and are never inferred from fixtures.
 
 ## run and test
 
