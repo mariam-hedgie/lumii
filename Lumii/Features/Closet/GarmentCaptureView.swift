@@ -258,7 +258,7 @@ struct GarmentCaptureView: View {
                     RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous)
                         .strokeBorder(theme.separator, lineWidth: 1)
                 }
-                .accessibilityLabel("Name")
+                .accessibilityLabel("name")
                 .accessibilityIdentifier("Name")
 
             Text("your words, kept as you type them.")

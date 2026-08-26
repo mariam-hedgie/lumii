@@ -56,7 +56,8 @@ public struct TodayView: View {
                 .frame(minWidth: LumiiSpace.minimumTouchTarget, minHeight: LumiiSpace.minimumTouchTarget, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .accessibilityLabel("Open menu")
+            .accessibilityLabel("open menu")
+            .accessibilityIdentifier("Open menu")
             .accessibilityHint("your closet, lookbooks, search and settings")
 
             Spacer(minLength: LumiiSpace.xs)
@@ -317,7 +318,8 @@ public struct TodayView: View {
                 .submitLabel(.go)
                 .focused($isComposerFocused)
                 .onSubmit(submit)
-                .accessibilityLabel("Outfit request")
+                .accessibilityLabel("outfit request")
+                .accessibilityIdentifier("Outfit request")
                 .padding(.leading, LumiiSpace.sm)
 
             Button(action: submit) {
@@ -327,7 +329,8 @@ public struct TodayView: View {
                     .frame(width: LumiiSpace.minimumTouchTarget, height: LumiiSpace.minimumTouchTarget)
                     .background(theme.accentFill, in: Circle())
             }
-            .accessibilityLabel("Find an outfit")
+            .accessibilityLabel("find an outfit")
+            .accessibilityIdentifier("Find an outfit")
         }
         .padding(LumiiSpace.xxs)
         .background {
