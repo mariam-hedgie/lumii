@@ -25,16 +25,37 @@
 
 ## Final validation
 
-On 2026-08-26, iPhone 17 Pro / iOS Simulator 26.5:
+> **Corrected 2026-08-26 11:30.** The figures originally recorded here —
+> "390 passed, 0 failed, 0 skipped" — **do not reproduce**. Re-running the same
+> command on the same machine gives 390 executed with **2 failures** in
+> `OnDeviceModelObservationTests`: the simulator reports
+> `SystemLanguageModel.availability` as `.available` while its model catalog
+> holds no assets, so generation throws. The tests guarded on availability but
+> not on the model working. See `docs/overnight/handoff-2026-08-26-1130.md`.
+>
+> Two further corrections to the record below:
+>
+> - The UI suite was green partly because commit `c394ef8` **deleted** the
+>   `"Sample closet ready"` assertion and edited `navigationBars["closet"]` to
+>   match the code. The assertion was correct; the tap was landing during the
+>   sheet's presentation animation. It has been restored with a hittability wait.
+> - The launch argument was named `-resetLumiiLocalClosetForTesting`, which
+>   described a destructive act it never performed. Renamed
+>   `-lumiiUseInMemoryStore`.
 
-- `xcodebuild test ... -only-testing:LumiiTests` with parallel testing disabled:
-  390 passed, 0 failed, 0 skipped.
-- `xcodebuild test ... -only-testing:LumiiUITests` with parallel testing
-  disabled: 5 passed, 0 failed, 0 skipped.
+Current gate on 2026-08-26, iPhone 17 Pro / iOS Simulator, Xcode 26.6, parallel
+testing disabled:
+
+- `xcodebuild test ... -only-testing:LumiiTests`: **405 executed, 0 failed,
+  2 skipped.** The two skips are the on-device model observations, which skip
+  with their reason printed when this machine cannot run the model. Every
+  assertion in them is unchanged and runs when it can.
+- `xcodebuild test ... -only-testing:LumiiUITests`: **5 passed, 0 failed**, with
+  the restored assertion in place.
 - `git diff --check` passed.
 
-UI tests launch with `-resetLumiiLocalClosetForTesting`; the app responds only
-to that test-only launch argument by using an in-memory preview model. It does
-not delete or reset a person's local data.
+UI tests launch with `-lumiiUseInMemoryStore`. The app responds to that test-only
+argument by selecting an in-memory store: it does not read, write, or delete a
+person's `closet.json`, `outfits.json`, or `outfit-feedback.json`.
 
-The final repair and test-isolation checkpoint is `c394ef8`.
+The Wave 4 checkpoint is `c394ef8`; the review and repair pass follows it.
