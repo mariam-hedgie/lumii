@@ -1,5 +1,13 @@
 import Foundation
 
+/// A season the person has explicitly attached to a garment. This is never
+/// inferred from colour, fabric, or a sample fixture.
+public enum ConfirmedSeason: String, Sendable, CaseIterable, Codable, Hashable {
+    case spring, summer, autumn, winter
+
+    public var displayName: String { rawValue.capitalized }
+}
+
 /// The measurable properties of a garment, each one carrying where it came from.
 ///
 /// Every field is optional and every present field is `Attributed`, so "Lumii
@@ -115,6 +123,12 @@ public struct ClosetItem: Identifiable, Sendable, Codable, Equatable, Hashable {
     /// from an inference.
     public var fitNotes: [FitNote]
     public let addedAt: Date
+    /// Local, user-confirmed wardrobe memory. Defaults deliberately describe no
+    /// history rather than inventing one for existing closets or sample items.
+    public var isFavourite: Bool
+    public var wearCount: Int
+    public var lastWornAt: Date?
+    public var confirmedSeasons: Set<ConfirmedSeason>
 
     public init(
         id: UUID = UUID(),
@@ -129,7 +143,11 @@ public struct ClosetItem: Identifiable, Sendable, Codable, Equatable, Hashable {
         location: PhysicalLocation? = nil,
         images: [LocalImageReference] = [],
         fitNotes: [FitNote] = [],
-        addedAt: Date = Date()
+        addedAt: Date = Date(),
+        isFavourite: Bool = false,
+        wearCount: Int = 0,
+        lastWornAt: Date? = nil,
+        confirmedSeasons: Set<ConfirmedSeason> = []
     ) {
         self.id = id
         self.name = name
@@ -142,6 +160,10 @@ public struct ClosetItem: Identifiable, Sendable, Codable, Equatable, Hashable {
         self.images = images
         self.fitNotes = fitNotes
         self.addedAt = addedAt
+        self.isFavourite = isFavourite
+        self.wearCount = max(0, wearCount)
+        self.lastWornAt = lastWornAt
+        self.confirmedSeasons = confirmedSeasons
 
         var resolved = attributes
         if let warmth {
@@ -233,5 +255,43 @@ public struct ClosetItem: Identifiable, Sendable, Codable, Equatable, Hashable {
                 confirmedAt: date
             )
         )
+    }
+
+    /// Called only from an explicit "worn" action. A not-worn reflection never
+    /// changes this record, and an older correction cannot make recency move
+    /// backwards.
+    public mutating func recordWear(at date: Date = Date()) {
+        wearCount += 1
+        if lastWornAt == nil || date > lastWornAt! {
+            lastWornAt = date
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, category, roles, attributes, note, availability, condition
+        case location, images, fitNotes, addedAt
+        case isFavourite, wearCount, lastWornAt, confirmedSeasons
+    }
+
+    /// Existing protected JSON predates wardrobe memory. Decode its absence as
+    /// unknown/no-record rather than failing the whole closet migration.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        category = try c.decode(ClosetCategory.self, forKey: .category)
+        roles = try c.decode(Set<GarmentRole>.self, forKey: .roles)
+        attributes = try c.decode(GarmentAttributes.self, forKey: .attributes)
+        note = try c.decode(UserWording.self, forKey: .note)
+        availability = try c.decode(Availability.self, forKey: .availability)
+        condition = try c.decode(GarmentCondition.self, forKey: .condition)
+        location = try c.decodeIfPresent(PhysicalLocation.self, forKey: .location)
+        images = try c.decodeIfPresent([LocalImageReference].self, forKey: .images) ?? []
+        fitNotes = try c.decodeIfPresent([FitNote].self, forKey: .fitNotes) ?? []
+        addedAt = try c.decode(Date.self, forKey: .addedAt)
+        isFavourite = try c.decodeIfPresent(Bool.self, forKey: .isFavourite) ?? false
+        wearCount = max(0, try c.decodeIfPresent(Int.self, forKey: .wearCount) ?? 0)
+        lastWornAt = try c.decodeIfPresent(Date.self, forKey: .lastWornAt)
+        confirmedSeasons = try c.decodeIfPresent(Set<ConfirmedSeason>.self, forKey: .confirmedSeasons) ?? []
     }
 }
