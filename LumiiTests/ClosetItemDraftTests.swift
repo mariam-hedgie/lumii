@@ -2,6 +2,26 @@ import XCTest
 @testable import Lumii
 
 final class ClosetItemDraftTests: XCTestCase {
+    func testWardrobeMemoryDefaultsAreTruthfullyUnknownUntilTheUserRecordsThem() {
+        let item = ClosetItem(name: "Cream cardigan", category: .layer)
+
+        XCTAssertFalse(item.isFavourite)
+        XCTAssertEqual(item.wearCount, 0)
+        XCTAssertNil(item.lastWornAt)
+        XCTAssertTrue(item.confirmedSeasons.isEmpty)
+    }
+
+    func testExplicitWearUpdatesOnlyTheChosenItemMemory() {
+        let wornAt = Date(timeIntervalSinceReferenceDate: 780_000_000)
+        var item = ClosetItem(name: "Cream cardigan", category: .layer)
+
+        item.recordWear(at: wornAt)
+        item.recordWear(at: wornAt.addingTimeInterval(86_400))
+
+        XCTAssertEqual(item.wearCount, 2)
+        XCTAssertEqual(item.lastWornAt, wornAt.addingTimeInterval(86_400))
+    }
+
     func testValidatedItemPreservesOriginalUserNoteAndEditableFields() throws {
         let draft = ClosetItemDraft(
             name: "  Dusty rose lace cami  ",
