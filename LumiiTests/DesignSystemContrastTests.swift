@@ -267,8 +267,20 @@ final class LumiiMotionTests: XCTestCase {
         }
     }
 
+    /// This used to compare two `String(describing:)` values and assert only
+    /// that they differed — true whenever the easing curve changes, and silent
+    /// about both halves of its own name. It now checks both. The full Reduce
+    /// Motion contract, including transitions, is in `ReduceMotionTests`.
     func testReducedMotionIsAlwaysShorterOrEqualAndNeverASpring() {
         for token in LumiiMotion.allCases {
+            XCTAssertLessThanOrEqual(
+                token.reducedDuration, token.duration,
+                "\(token.rawValue) is not shorter or equal under Reduce Motion"
+            )
+            XCTAssertFalse(
+                String(describing: token.reducedAnimation).lowercased().contains("spring"),
+                "\(token.rawValue) keeps a spring under Reduce Motion"
+            )
             XCTAssertNotEqual(
                 String(describing: token.reducedAnimation),
                 String(describing: token.animation),

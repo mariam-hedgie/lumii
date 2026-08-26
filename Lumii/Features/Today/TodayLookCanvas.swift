@@ -57,7 +57,6 @@ struct TodayLookCanvas: View {
 /// One garment resting on the page.
 struct TodayPieceTile: View {
     @Environment(\.lumiiTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Scale {
         case hero

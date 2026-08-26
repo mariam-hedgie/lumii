@@ -78,25 +78,62 @@ public enum LumiiMotion: String, Sendable, Hashable, CaseIterable, Identifiable 
         }
     }
 
+    /// How long the token runs once Reduce Motion has taken the travel out.
+    ///
+    /// Held to 0.2s, and never zero. A zero-length fade is not a gentler
+    /// animation — it is no animation, with the content changing between one
+    /// frame and the next and nothing to show that it did. Reduce Motion asks
+    /// for less movement, not for less feedback.
+    public var reducedDuration: Double { min(duration, 0.2) }
+
     /// The Reduce Motion substitute: same timing intent, no travel or bounce.
     public var reducedAnimation: Animation {
-        .easeInOut(duration: min(duration, 0.2))
+        .easeInOut(duration: reducedDuration)
     }
 
     public func animation(reduceMotion: Bool) -> Animation {
         reduceMotion ? reducedAnimation : animation
     }
 
-    /// Transitions Lumii uses. Both degrade to a plain opacity fade.
-    public static func transition(_ token: LumiiMotion, reduceMotion: Bool) -> AnyTransition {
-        guard !reduceMotion else { return .opacity }
+    /// What a transition actually does, in a value that can be inspected.
+    ///
+    /// `AnyTransition` is opaque: nothing can ask one whether it moves, scales,
+    /// or fades, which is why Lumii's Reduce Motion behaviour went four waves
+    /// without a test that could see it. The shape is the contract; the
+    /// `AnyTransition` below is built from it.
+    ///
+    /// There is deliberately **no** `none` case. A transition that reduces to
+    /// nothing makes the state change invisible, and the type should not be
+    /// able to express that.
+    public enum TransitionShape: String, Sendable, Hashable, CaseIterable {
+        /// Opacity only. What every token becomes under Reduce Motion.
+        case fade
+        /// Rises from the bottom edge as it fades in.
+        case rise
+        /// Settles in from slightly smaller as it fades in.
+        case scaleIn
+    }
+
+    /// The shape a token transitions with, given the person's Reduce Motion
+    /// setting. Travel is what Reduce Motion removes; the fade always stays.
+    public static func transitionShape(_ token: LumiiMotion, reduceMotion: Bool) -> TransitionShape {
+        guard !reduceMotion else { return .fade }
         switch token {
-        case .settle:
-            return .scale(scale: 0.96).combined(with: .opacity)
-        case .reveal, .standard:
-            return .move(edge: .bottom).combined(with: .opacity)
-        case .quick, .immediate:
+        case .settle: return .scaleIn
+        case .reveal, .standard: return .rise
+        case .quick, .immediate: return .fade
+        }
+    }
+
+    /// Transitions Lumii uses. All of them degrade to a plain opacity fade.
+    public static func transition(_ token: LumiiMotion, reduceMotion: Bool) -> AnyTransition {
+        switch transitionShape(token, reduceMotion: reduceMotion) {
+        case .fade:
             return .opacity
+        case .rise:
+            return .move(edge: .bottom).combined(with: .opacity)
+        case .scaleIn:
+            return .scale(scale: 0.96).combined(with: .opacity)
         }
     }
 }
