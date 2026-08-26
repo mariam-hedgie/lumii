@@ -12,6 +12,7 @@ public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifi
     case closet
     case lookbook
     case search
+    case memory
     case settings
 
     public var id: String { rawValue }
@@ -23,6 +24,7 @@ public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifi
         case .closet: "closet"
         case .lookbook: "lookbooks"
         case .search: "search"
+        case .memory: "memory"
         case .settings: "settings"
         }
     }
@@ -34,6 +36,7 @@ public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifi
         case .closet: "square.stack"
         case .lookbook: "books.vertical"
         case .search: "magnifyingglass"
+        case .memory: "clock.arrow.circlepath"
         case .settings: "slider.horizontal.3"
         }
     }
@@ -47,12 +50,13 @@ public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifi
         case .closet: "Everything Lumii can dress you from"
         case .lookbook: "References and looks you saved"
         case .search: "Find a piece, in your own words"
+        case .memory: "Saved looks and reflections you record"
         case .settings: "Appearance, your style system, your data"
         }
     }
 
     /// The four reachable from the menu. Today is where the menu is shown from.
-    public static let menuDestinations: [LumiiDestination] = [.closet, .lookbook, .search, .settings]
+    public static let menuDestinations: [LumiiDestination] = [.closet, .lookbook, .search, .memory, .settings]
 }
 
 /// The feature a sheet-style destination is presented as, shared so no feature

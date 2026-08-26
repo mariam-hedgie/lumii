@@ -59,6 +59,8 @@ private struct LumiiRootView: View {
             LookbookView()
         case .search:
             SearchView()
+        case .memory:
+            SavedLookHistoryView()
         case .settings:
             SettingsView()
         }
