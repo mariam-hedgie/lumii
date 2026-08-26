@@ -138,13 +138,13 @@ public enum SubjectOutcome: Sendable, Equatable {
         public var explanation: String {
             switch self {
             case .noSubjectFound:
-                "Lumii could not separate the garment from the background, so it read the whole photo."
+                "lumii could not separate the garment from the background, so it read the whole photo."
             case .subjectTooSmall:
-                "What Lumii found was too small a part of the frame to trust, so it read the whole photo."
+                "what lumii found was too small a part of the frame to trust, so it read the whole photo."
             case .segmentationFailed:
-                "Cutting the garment out did not work on this photo, so Lumii read the whole frame."
+                "cutting the garment out did not work on this photo, so lumii read the whole frame."
             case .segmentationNotUsed:
-                "Lumii read the whole frame."
+                "lumii read the whole frame."
             }
         }
     }
@@ -161,11 +161,11 @@ public enum SubjectOutcome: Sendable, Equatable {
     public var explanation: String {
         switch self {
         case .singleSubject:
-            "Lumii cut the garment out from its background."
+            "lumii cut the garment out from its background."
         case .multipleSubjects(let count):
-            "There were \(count) separate things in this photo. Lumii read the largest one — check that is the garment you meant."
+            "there were \(count) separate things in this photo. lumii read the largest one — check that is the garment you meant."
         case .wholeFrameFallback(let reason):
-            reason.explanation + " Background colours may be mixed in."
+            reason.explanation + " background colours may be mixed in."
         }
     }
 

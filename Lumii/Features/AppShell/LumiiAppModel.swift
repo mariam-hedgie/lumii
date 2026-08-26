@@ -105,28 +105,33 @@ public final class LumiiAppModel {
 
     private var hasLoaded = false
 
-    /// Reads what is on disk once. A closet that has never been written falls
-    /// back to the sample, so the first screen has something to reason about
-    /// rather than an empty state that reads as broken.
+    /// Reads what is on disk once.
+    ///
+    /// A closet that has **never been written** falls back to the sample, so a
+    /// brand-new install has something to reason about rather than an empty
+    /// state that reads as broken. A closet the person has emptied is a
+    /// different thing entirely, and stays empty: bringing the sample back
+    /// after someone deleted every piece would look like their deletions did
+    /// not take.
     public func loadIfNeeded() {
         guard !hasLoaded else { return }
         hasLoaded = true
         do {
             let stored = try closetStore.load()
-            closet = stored.isEmpty ? LumiiSampleCloset.items : stored
+            closet = (stored.isEmpty && !closetStore.hasStoredCloset) ? LumiiSampleCloset.items : stored
         } catch {
             closet = LumiiSampleCloset.items
-            storageProblem = "Lumii could not read your saved closet. Nothing has been lost — this session is using the sample closet until it can."
+            storageProblem = "lumii could not read your saved closet. nothing has been lost — this session is using the sample closet until it can."
         }
         do {
             savedOutfits = try outfitStore.load()
         } catch {
-            storageProblem = "Lumii could not read your saved looks. Anything you keep now will still be written."
+            storageProblem = "lumii could not read your saved looks. anything you keep now will still be written."
         }
         do {
             feedback = try outfitStore.loadFeedback()
         } catch {
-            storageProblem = "Lumii could not read your saved reflections. Anything you record now will still be written."
+            storageProblem = "lumii could not read your saved reflections. anything you record now will still be written."
         }
     }
 
@@ -182,7 +187,7 @@ public final class LumiiAppModel {
             savedOutfits.append(outfit)
             return true
         } catch {
-            storageProblem = "Lumii could not save that look yet. Please try again."
+            storageProblem = "lumii could not save that look yet. please try again."
             return false
         }
     }
@@ -204,18 +209,48 @@ public final class LumiiAppModel {
 
     // MARK: Feedback
 
+    /// Records one reflection about one saved look.
+    ///
+    /// A person can come back and correct what they said, so a saved look holds
+    /// **one** reflection — their latest word — rather than a growing pile the
+    /// history screen would have to pick between arbitrarily.
+    ///
+    /// Wear memory follows that correction rather than accumulating from it.
+    /// Recording "worn" twice is the same day described twice, not two days, so
+    /// only a change of answer moves the count. That matters because wear count
+    /// and last-worn date are shown to the person as facts about their life.
     public func record(_ entry: WearFeedback) {
+        let previous = latestReflection(forOutfitID: entry.outfitID)
+        for stale in feedback.all where stale.outfitID == entry.outfitID {
+            feedback.remove(id: stale.id)
+        }
         feedback.record(entry)
-        if entry.wasWorn, let outfit = savedOutfits.first(where: { $0.id == entry.outfitID }) {
-            for itemID in outfit.itemIDs {
-                recordWear(of: itemID, at: entry.recordedAt)
+
+        if let outfit = savedOutfits.first(where: { $0.id == entry.outfitID }) {
+            switch (previous?.wasWorn ?? false, entry.wasWorn) {
+            case (false, true):
+                applyToCloset(outfit.itemIDs) { $0.recordWear(at: entry.recordedAt) }
+            case (true, false):
+                let recordedAt = previous?.recordedAt ?? entry.recordedAt
+                applyToCloset(outfit.itemIDs) { $0.withdrawWear(recordedAt: recordedAt) }
+            case (true, true), (false, false):
+                break
             }
         }
+
         do {
             try outfitStore.saveFeedback(feedback)
         } catch {
-            storageProblem = "Lumii could not save that reflection yet. It is still here for this session — please try again."
+            storageProblem = "lumii could not save that reflection yet. it is still here for this session — please try again."
         }
+    }
+
+    /// The person's latest word about one saved look, or nil if they have not
+    /// said anything about it yet.
+    public func latestReflection(forOutfitID outfitID: UUID) -> WearFeedback? {
+        feedback.all
+            .filter { $0.outfitID == outfitID }
+            .max { $0.recordedAt < $1.recordedAt }
     }
 
     /// A portable snapshot made only when the user explicitly exports it.
@@ -242,14 +277,26 @@ public final class LumiiAppModel {
         do {
             try closetStore.save(closet)
         } catch {
-            storageProblem = "Lumii could not save that change yet. It is still here for this session — please try again."
+            storageProblem = "lumii could not save that change yet. it is still here for this session — please try again."
         }
     }
 
     private func mutateItem(_ itemID: UUID, _ action: (inout ClosetItem) -> Void) {
-        guard let index = closet.firstIndex(where: { $0.id == itemID }) else { return }
-        action(&closet[index])
-        persistCloset()
+        applyToCloset([itemID], action)
+    }
+
+    /// Changes several pieces and writes the closet **once**. A look with five
+    /// garments in it is one act by the person, so it is one protected write —
+    /// not five, each of which could fail halfway and leave the file disagreeing
+    /// with what is on screen.
+    private func applyToCloset(_ itemIDs: [UUID], _ action: (inout ClosetItem) -> Void) {
+        var changed = false
+        for itemID in itemIDs {
+            guard let index = closet.firstIndex(where: { $0.id == itemID }) else { continue }
+            action(&closet[index])
+            changed = true
+        }
+        if changed { persistCloset() }
     }
 }
 
@@ -257,16 +304,24 @@ public final class LumiiAppModel {
 public final class InMemoryClosetStore: ClosetStoring, @unchecked Sendable {
     private let lock = NSLock()
     private var items: [ClosetItem]
+    private var hasBeenWritten: Bool
 
     public init(items: [ClosetItem] = []) {
         self.items = items
+        // Seeding a store is not the person having saved a closet.
+        self.hasBeenWritten = false
     }
+
+    public var hasStoredCloset: Bool { lock.withLock { hasBeenWritten } }
 
     public func load() throws -> [ClosetItem] {
         lock.withLock { items }
     }
 
     public func save(_ newItems: [ClosetItem]) throws {
-        lock.withLock { items = newItems }
+        lock.withLock {
+            items = newItems
+            hasBeenWritten = true
+        }
     }
 }

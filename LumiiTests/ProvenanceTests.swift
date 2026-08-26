@@ -122,7 +122,7 @@ final class ProvenanceTests: XCTestCase {
         XCTAssertEqual(warmth.provenance, .textInferred)
         XCTAssertFalse(warmth.isUserConfirmed)
         XCTAssertFalse(warmth.provenance.isAuthoritative)
-        XCTAssertEqual(warmth.sourceExplanation, "Lumii read this from what you wrote")
+        XCTAssertEqual(warmth.sourceExplanation, "lumii read this from what you wrote")
     }
 
     func testAReadingOfTheUsersWordsCannotOverwriteWhatTheUserConfirmed() {

@@ -73,9 +73,9 @@ public struct SearchInterpretation: Sendable, Equatable {
     public var sourceExplanation: String {
         if let source { return source.explanation }
         if readingProblem != nil {
-            return "Matched by Lumii's own filters, on your device."
+            return "matched by lumii's own filters, on your device."
         }
-        return "Matched by Lumii's own filters, on your device."
+        return "matched by lumii's own filters, on your device."
     }
 
     /// Terms to look for in the user's own notes, from readings that are not
@@ -180,7 +180,7 @@ public struct SearchInterpreter: Sendable {
                     KeptReading(
                         title: activity.name,
                         groupTitle: ConstraintKind.activity.groupTitle,
-                        explanation: "Lumii read this as something you are doing, from \u{201C}\(quote(activity.evidence.quotedPhrase, fallingBackTo: activity.name))\u{201D}. \(Self.notAFilterSentence)",
+                        explanation: "lumii read this as something you are doing, from \u{201C}\(quote(activity.evidence.quotedPhrase, fallingBackTo: activity.name))\u{201D}. \(Self.notAFilterSentence)",
                         searchTerms: [activity.name]
                     )
                 )
@@ -203,8 +203,8 @@ public struct SearchInterpreter: Sendable {
                 keptReadings.append(
                     KeptReading(
                         title: ambiguity.phrase,
-                        groupTitle: "Unclear",
-                        explanation: "\(ambiguity.question) Lumii would rather ask than guess, so it did not filter on this.",
+                        groupTitle: "unclear",
+                        explanation: "\(ambiguity.question) lumii would rather ask than guess, so it did not filter on this.",
                         searchTerms: []
                     )
                 )
@@ -213,7 +213,7 @@ public struct SearchInterpreter: Sendable {
             problem = nil
         } catch {
             let reason = (error as? StyleIntelligenceError)?.errorDescription ?? "\(error)"
-            problem = "Lumii could not read the sentence itself \u{2014} \(reason) The filters below are the words it matched directly."
+            problem = "lumii could not read the sentence itself \u{2014} \(reason) the filters below are the words it matched directly."
         }
 
         let leftover = literal.unclaimedWords.filter { !claimedByLanguage.contains($0.lowercased()) }
@@ -232,7 +232,7 @@ public struct SearchInterpreter: Sendable {
     // MARK: Helpers
 
     static let notAFilterSentence =
-        "Nothing Lumii records about a garment can answer this, so it is not filtering on it \u{2014} it only looks for it in notes you wrote yourself."
+        "nothing lumii records about a garment can answer this, so it is not filtering on it \u{2014} it only looks for it in notes you wrote yourself."
 
     private func keptReading(from constraint: ExtractedConstraint) -> KeptReading {
         KeptReading(

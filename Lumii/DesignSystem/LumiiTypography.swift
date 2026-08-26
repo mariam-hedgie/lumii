@@ -2,10 +2,15 @@ import SwiftUI
 
 /// Lumii's type scale.
 ///
-/// Two voices: a **serif display face** (`.serif` design — New York) for
-/// headlines, and the system geometric sans for everything a person has to
-/// operate. The serif carries the editorial feeling; the sans carries the
-/// work.
+/// **One rounded family, at every size.** The confirmed direction in
+/// `docs/product-decisions.md` is a single rounded face rather than a serif
+/// display paired with a sans; the scale carries the editorial feeling through
+/// size, weight, and tracking instead of through a change of voice.
+///
+/// It is set in **lowercase throughout** — that is the interface language, not a
+/// styling flourish, so `eyebrow` is a small tracked-out *lowercase* label and
+/// never an all-caps one. `LumiiTypeStyle` cannot enforce that on a string, so
+/// `CopyStyleTests` does.
 ///
 /// Every style is sized with `@ScaledMetric(relativeTo:)`, so a base size of
 /// 40pt is a *starting* size that grows and shrinks with Dynamic Type rather
@@ -101,20 +106,28 @@ public enum LumiiTypeStyle: String, Sendable, Hashable, CaseIterable, Identifiab
 
     public var displayName: String {
         switch self {
-        case .display: "Display"
-        case .title: "Title"
-        case .headline: "Headline"
-        case .body: "Body"
-        case .callout: "Callout"
-        case .caption: "Caption"
-        case .eyebrow: "Eyebrow"
+        case .display: "display"
+        case .title: "title"
+        case .headline: "headline"
+        case .body: "body"
+        case .callout: "callout"
+        case .caption: "caption"
+        case .eyebrow: "eyebrow"
         }
     }
 
     /// Human-readable spec, shown in the gallery.
     public var specification: String {
-        let face = design == .serif ? "serif" : "sans"
-        return "\(Int(baseSize))pt \(face) · \(weightName) · tracking \(String(format: "%.1f", tracking)) · scales with .\(textStyleName)"
+        "\(Int(baseSize))pt \(faceName) · \(weightName) · tracking \(String(format: "%.1f", tracking)) · scales with .\(textStyleName)"
+    }
+
+    private var faceName: String {
+        switch design {
+        case .rounded: "rounded"
+        case .serif: "serif"
+        case .monospaced: "mono"
+        default: "sans"
+        }
     }
 
     private var weightName: String {

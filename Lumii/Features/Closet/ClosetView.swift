@@ -80,7 +80,7 @@ public struct ClosetView: View {
                     if !samplePieces.isEmpty {
                         pieceGroup(
                             eyebrow: "sample pieces",
-                            note: "A fictional closet Lumii ships with so it has something to reason about. These are not yours, and Lumii will say so wherever it uses them.",
+                            note: "a fictional closet lumii ships with so it has something to reason about. these are not yours, and lumii will say so wherever it uses them.",
                             pieces: filtered(samplePieces),
                             isSample: true
                         )
@@ -92,7 +92,7 @@ public struct ClosetView: View {
             .padding(.bottom, LumiiSpace.xl)
         }
         .background(theme.ground)
-        .navigationTitle("Closet")
+        .navigationTitle("closet")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { addBar }
         .sheet(isPresented: $isPresentingCapture) {
@@ -105,7 +105,9 @@ public struct ClosetView: View {
                 piece: piece,
                 isSample: !personalIDs.contains(piece.id),
                 onSave: { model.update($0) },
-                onRemove: { model.remove(itemID: $0) }
+                onRemove: { model.remove(itemID: $0) },
+                onToggleFavourite: { model.toggleFavourite(itemID: $0) },
+                onSetConfirmedSeasons: { model.setConfirmedSeasons($0, for: $1) }
             )
         }
     }
@@ -114,7 +116,7 @@ public struct ClosetView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("Everything lumii\ncan dress you from.")
+            Text("everything lumii\ncan dress you from.")
                 .lumiiFont(.display)
                 .foregroundStyle(theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -130,7 +132,7 @@ public struct ClosetView: View {
 
     private var countSentence: String {
         guard !model.closet.isEmpty else {
-            return "Nothing here yet."
+            return "nothing here yet."
         }
         let total = model.closet.count
         let pieces = total == 1 ? "piece" : "pieces"
@@ -161,10 +163,10 @@ public struct ClosetView: View {
     private var emptyCloset: some View {
         PaperSurface(elevation: .resting, padding: LumiiSpace.lg) {
             VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-                Text("Nothing in here yet.")
+                Text("nothing in here yet.")
                     .lumiiFont(.title)
                     .foregroundStyle(theme.textPrimary)
-                Text("lumii does not need your whole wardrobe. One piece is enough for it to start being useful, and it will ask for the next one only when a look actually needs it.")
+                Text("lumii does not need your whole wardrobe. one piece is enough for it to start being useful, and it will ask for the next one only when a look actually needs it.")
                     .lumiiFont(.callout)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -188,17 +190,17 @@ public struct ClosetView: View {
                     LumiiChip("favourites", symbolName: "heart", tone: favouritesOnly ? .accent : .neutral, isSelected: favouritesOnly) {
                         favouritesOnly.toggle()
                     }
-                    Menu(selectedSeason?.displayName.lowercased() ?? "all seasons") {
+                    Menu(selectedSeason?.displayName ?? "all seasons") {
                         Button("all seasons") { selectedSeason = nil }
                         ForEach(ConfirmedSeason.allCases, id: \.self) { season in
-                            Button(season.displayName.lowercased()) { selectedSeason = season }
+                            Button(season.displayName) { selectedSeason = season }
                         }
                     }
                     .buttonStyle(.lumiiSecondary)
-                    Menu(selectedCategory?.displayName.lowercased() ?? "all categories") {
+                    Menu(selectedCategory?.displayName ?? "all categories") {
                         Button("all categories") { selectedCategory = nil }
                         ForEach(ClosetCategory.allCases, id: \.self) { category in
-                            Button(category.displayName.lowercased()) { selectedCategory = category }
+                            Button(category.displayName) { selectedCategory = category }
                         }
                     }
                     .buttonStyle(.lumiiSecondary)
@@ -281,37 +283,11 @@ public struct ClosetView: View {
     /// Same position, same style, every screen: the decisive action lives in
     /// the thumb arc at the bottom (Fitts's Law), never in a corner.
     private var addBar: some View {
-        Button("Add a piece") { isPresentingCapture = true }
+        Button("add a piece") { isPresentingCapture = true }
             .buttonStyle(.lumiiPrimary)
             .padding(.horizontal, LumiiSpace.screenMargin)
             .padding(.vertical, LumiiSpace.sm)
             .background(.bar)
-    }
-}
-
-private enum ClosetSort: String, CaseIterable {
-    case `default`, recentlyWorn, leastRecentlyWorn, mostWorn, favourites
-
-    var displayName: String {
-        switch self {
-        case .default: "default order"
-        case .recentlyWorn: "recently worn"
-        case .leastRecentlyWorn: "least recently worn"
-        case .mostWorn: "most worn"
-        case .favourites: "favourites first"
-        }
-    }
-
-    func apply(to pieces: [ClosetItem]) -> [ClosetItem] {
-        pieces.sorted { left, right in
-            switch self {
-            case .default: return left.addedAt < right.addedAt
-            case .recentlyWorn: return (left.lastWornAt ?? .distantPast) > (right.lastWornAt ?? .distantPast)
-            case .leastRecentlyWorn: return (left.lastWornAt ?? .distantPast) < (right.lastWornAt ?? .distantPast)
-            case .mostWorn: return left.wearCount == right.wearCount ? left.addedAt < right.addedAt : left.wearCount > right.wearCount
-            case .favourites: return left.isFavourite == right.isFavourite ? left.addedAt < right.addedAt : left.isFavourite
-            }
-        }
     }
 }
 
@@ -355,7 +331,7 @@ struct ClosetPieceRow: View {
                                 .foregroundStyle(theme.caution)
                         }
                     } else {
-                        Text("Ready to wear")
+                        Text("ready to wear")
                             .lumiiFont(.caption)
                             .foregroundStyle(theme.success)
                     }
@@ -369,7 +345,7 @@ struct ClosetPieceRow: View {
                     }
 
                     if isSample {
-                        LumiiChip("Sample piece — not yours", symbolName: "sparkles", tone: .unknown)
+                        LumiiChip("sample piece — not yours", symbolName: "sparkles", tone: .unknown)
                             .padding(.top, LumiiSpace.hair)
                     }
                 }
@@ -386,7 +362,7 @@ struct ClosetPieceRow: View {
         .contentShape(RoundedRectangle(cornerRadius: LumiiRadius.lg, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilitySentence)
-        .accessibilityHint("Opens this piece")
+        .accessibilityHint("opens this piece")
         .accessibilityAddTraits(.isButton)
     }
 

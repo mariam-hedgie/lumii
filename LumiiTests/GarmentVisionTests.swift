@@ -395,7 +395,7 @@ final class GarmentVisionTests: XCTestCase {
             XCTAssertNil(color.confirmedValue)
             XCTAssertNil(color.confirmedAt)
             XCTAssertNotEqual(color.confidence, .certain, "No photograph reaches certain")
-            XCTAssertEqual(color.sourceExplanation, "Lumii's guess from the photo")
+            XCTAssertEqual(color.sourceExplanation, "lumii's guess from the photo")
         }
     }
 

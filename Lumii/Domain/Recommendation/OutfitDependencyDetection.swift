@@ -97,14 +97,14 @@ public struct OutfitDependencyDetector: Sendable {
         var descriptions: [String] = []
         var evidence: [AttributeCertainty] = []
         if necklineExposes, let neckline {
-            descriptions.append("The \(neckline.value.displayName) on \(item.name)")
+            descriptions.append("the \(neckline.value.displayName) on \(item.name)")
             evidence.append(.init(isUserConfirmed: neckline.isUserConfirmed, confidence: neckline.confidence))
         }
         if backExposes, let back {
             descriptions.append(
                 necklineExposes
                     ? "the \(back.value.displayName)"
-                    : "The \(back.value.displayName) on \(item.name)"
+                    : "the \(back.value.displayName) on \(item.name)"
             )
             evidence.append(.init(isUserConfirmed: back.isUserConfirmed, confidence: back.confidence))
         }
@@ -113,7 +113,7 @@ public struct OutfitDependencyDetector: Sendable {
             sourceLayerID: layer.id,
             necklineDescription: descriptions.joined(separator: " and ")
         )
-        dependency = restamped(dependency, key: "braStraps", layerID: layer.id, itemID: item.id)
+        dependency = restamped(dependency, key: "brastraps", layerID: layer.id, itemID: item.id)
         return flaggingUncertainty(dependency, evidence: evidence, about: "how \(item.name) is cut")
     }
 
@@ -144,7 +144,7 @@ public struct OutfitDependencyDetector: Sendable {
         guard let needsFootLayerForTheDay, needsFootLayerForTheDay else { return nil }
 
         var dependency = OutfitDependency.needsFootLayer(sourceLayerID: layer.id, itemName: item.name)
-        dependency = restamped(dependency, key: "footLayer", layerID: layer.id, itemID: item.id)
+        dependency = restamped(dependency, key: "footlayer", layerID: layer.id, itemID: item.id)
         return flaggingUncertainty(
             dependency,
             evidence: [.init(isUserConfirmed: construction.isUserConfirmed, confidence: construction.confidence)],
@@ -176,7 +176,7 @@ public struct OutfitDependencyDetector: Sendable {
             relatedLayerID: dependency.relatedLayerID,
             explanation: dependency.explanation,
             options: dependency.options,
-            resolution: .unknown(reason: "Lumii is not certain about \(subject) — confirm it and this becomes a real question.")
+            resolution: .unknown(reason: "lumii is not certain about \(subject) — confirm it and this becomes a real question.")
         )
     }
 

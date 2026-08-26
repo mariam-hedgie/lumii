@@ -27,8 +27,8 @@ public enum Neckline: String, Sendable, CaseIterable, Codable, Hashable {
 
     public var displayName: String {
         switch self {
-        case .vNeck: "V neckline"
-        case .deepV: "deep V neckline"
+        case .vNeck: "v neckline"
+        case .deepV: "deep v neckline"
         case .squareNeck: "square neckline"
         case .boat: "boat neckline"
         case .oneShoulder: "one-shoulder cut"

@@ -11,6 +11,18 @@ public enum FeedbackRating: Int, Sendable, CaseIterable, Codable, Hashable, Comp
     public static func < (lhs: FeedbackRating, rhs: FeedbackRating) -> Bool { lhs.rawValue < rhs.rawValue }
 
     public var isPositive: Bool { self >= .good }
+
+    /// Lumii's interface is lowercase throughout, so the name is authored here
+    /// rather than derived from the case name at the call site.
+    public var displayName: String {
+        switch self {
+        case .bad: "bad"
+        case .poor: "poor"
+        case .okay: "okay"
+        case .good: "good"
+        case .great: "great"
+        }
+    }
 }
 
 /// How the day's temperature actually went.

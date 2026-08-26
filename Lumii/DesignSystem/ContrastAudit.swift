@@ -207,32 +207,55 @@ public enum ContrastAudit {
         }
     }
 
-    /// Every curated accent, in both schemes: as text/icon colour on all three
-    /// grounds, and as a filled button with `onAccent` text on top of it.
+    /// Every curated accent, in both schemes, on all three grounds.
+    ///
+    /// Each accent contributes three kinds of check, because it does three jobs:
+    ///
+    /// - `accentInk` as **text** on each ground — `.normalText`, 4.5:1. This is
+    ///   the requirement that used to sit on the single accent token, and it has
+    ///   not moved; it now sits on the token that actually carries text.
+    /// - `accentFill` as a **surface** on each ground — `.nonText`, 3:1, per
+    ///   WCAG 1.4.11. A filled control has to be perceivable against the page;
+    ///   it does not have to be readable, because nothing is read *off* it.
+    /// - `onFill` as text **on** that fill — `.normalText`, 4.5:1.
+    ///
+    /// So an accent is audited more thoroughly than before, not less.
     private static var accentChecks: [Check] {
         LumiiAccent.allCases.flatMap { accent in
             LumiiScheme.allCases.flatMap { scheme -> [Check] in
-                let accentColour = accent.palette.accent.value(for: scheme)
-                let onAccent = accent.palette.onAccent.value(for: scheme)
-                let groundChecks = grounds(for: scheme).map { groundName, ground in
+                let fill = accent.palette.fill.value(for: scheme)
+                let ink = accent.palette.ink.value(for: scheme)
+                let onFill = accent.palette.onFill.value(for: scheme)
+
+                let inkOnGrounds = grounds(for: scheme).map { groundName, ground in
                     Check(
-                        foregroundName: "accent.\(accent.rawValue)",
+                        foregroundName: "accentInk.\(accent.rawValue)",
                         backgroundName: groundName,
-                        foreground: accentColour,
+                        foreground: ink,
                         background: ground,
                         requirement: .normalText,
                         scheme: scheme
                     )
                 }
-                let onAccentCheck = Check(
-                    foregroundName: "onAccent.\(accent.rawValue)",
+                let fillOnGrounds = grounds(for: scheme).map { groundName, ground in
+                    Check(
+                        foregroundName: "accentFill.\(accent.rawValue)",
+                        backgroundName: groundName,
+                        foreground: fill,
+                        background: ground,
+                        requirement: .nonText,
+                        scheme: scheme
+                    )
+                }
+                let onFillCheck = Check(
+                    foregroundName: "onFill.\(accent.rawValue)",
                     backgroundName: "accentFill.\(accent.rawValue)",
-                    foreground: onAccent,
-                    background: accentColour,
+                    foreground: onFill,
+                    background: fill,
                     requirement: .normalText,
                     scheme: scheme
                 )
-                return groundChecks + [onAccentCheck]
+                return inkOnGrounds + fillOnGrounds + [onFillCheck]
             }
         }
     }
@@ -257,12 +280,12 @@ public enum ContrastAudit {
                 )
             }
             let accentWashChecks = LumiiAccent.allCases.flatMap { accent -> [Check] in
-                let wash = accent.palette.accentWash.value(for: scheme)
+                let wash = accent.palette.wash.value(for: scheme)
                 return [
                     Check(
-                        foregroundName: "accent.\(accent.rawValue)",
+                        foregroundName: "accentInk.\(accent.rawValue)",
                         backgroundName: "accentWash.\(accent.rawValue)",
-                        foreground: accent.palette.accent.value(for: scheme),
+                        foreground: accent.palette.ink.value(for: scheme),
                         background: wash,
                         requirement: .normalText,
                         scheme: scheme

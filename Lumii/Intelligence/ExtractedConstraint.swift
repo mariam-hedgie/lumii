@@ -67,16 +67,16 @@ public enum ConstraintKind: String, Sendable, CaseIterable, Codable, Hashable {
     /// The heading a chip group sits under.
     public var groupTitle: String {
         switch self {
-        case .occasion: "Occasion"
-        case .activity: "Doing"
-        case .movement: "Movement"
-        case .bodyState: "Today"
-        case .comfort: "Comfort"
-        case .coverage: "Coverage"
-        case .warmth: "Warmth"
-        case .effortScope: "Getting ready"
-        case .intent: "Vibe"
-        case .timeWindow: "How long"
+        case .occasion: "occasion"
+        case .activity: "doing"
+        case .movement: "movement"
+        case .bodyState: "today"
+        case .comfort: "comfort"
+        case .coverage: "coverage"
+        case .warmth: "warmth"
+        case .effortScope: "getting ready"
+        case .intent: "vibe"
+        case .timeWindow: "how long"
         }
     }
 
@@ -165,8 +165,8 @@ public struct ExtractedConstraint: Identifiable, Sendable, Equatable, Hashable, 
     public var explanation: String {
         if let userConfirmation {
             return userConfirmation.statement.isEmpty
-                ? "You confirmed this."
-                : "You confirmed this: \u{201C}\(userConfirmation.statement)\u{201D}."
+                ? "you confirmed this."
+                : "you confirmed this: \u{201C}\(userConfirmation.statement)\u{201D}."
         }
         var sentence = evidence.isQuoted
             ? "\(LanguageInference.sourceExplanation): \u{201C}\(evidence.quotedPhrase)\u{201D}."
@@ -176,10 +176,10 @@ public struct ExtractedConstraint: Identifiable, Sendable, Equatable, Hashable, 
         }
         if isAmbiguous {
             let others = alternatives.map(\.displayName).joined(separator: " or ")
-            sentence += " It could also mean \(others), so Lumii is not sure."
+            sentence += " it could also mean \(others), so lumii is not sure."
         }
         if needsCaveat {
-            sentence += " Change it if that's wrong."
+            sentence += " change it if that's wrong."
         }
         return sentence
     }

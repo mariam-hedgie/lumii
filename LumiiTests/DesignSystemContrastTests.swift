@@ -98,19 +98,67 @@ final class DesignSystemContrastTests: XCTestCase {
 
     /// Uncertainty must be visually distinct from both the accent and the other
     /// states, or "unknown" reads as "warning" or as a normal accented value.
-    func testUnknownIsDistinguishableFromAccentAndOtherStates() {
+    func testUnknownIsDistinguishableFromTheDefaultAccentAndOtherStates() {
         for scheme in LumiiScheme.allCases {
             let unknown = LumiiPalette.unknown.value(for: scheme)
             let others = [
                 LumiiPalette.success.value(for: scheme),
                 LumiiPalette.caution.value(for: scheme),
-                LumiiAccent.terracotta.palette.accent.value(for: scheme)
+                LumiiAccent.default.palette.ink.value(for: scheme)
             ]
             for other in others {
                 let distance = colourDistance(unknown, other)
                 XCTAssertGreaterThan(distance, 0.18, "unknown is too close to another state colour in \(scheme.rawValue)")
             }
         }
+    }
+
+    /// Offering eight accents and three state colours means some pairs collide
+    /// by hue, and no palette can fix that: an apricot accent sits near caution
+    /// amber, a eucalyptus accent near success green, and the cool accents near
+    /// the "unknown" slate. Measured, so the collision is a known fact rather
+    /// than a surprise.
+    ///
+    /// This is why the test below matters. Lumii resolves it the way WCAG 1.4.1
+    /// requires — meaning never rides on colour alone — not by hunting for eight
+    /// hues that clear three states in two schemes.
+    func testAccentAndStateCollisionsAreKnownAndBounded() {
+        var collisions: [String] = []
+        for accent in LumiiAccent.allCases {
+            for scheme in LumiiScheme.allCases {
+                let ink = accent.palette.ink.value(for: scheme)
+                let states: [(String, LumiiColorToken)] = [
+                    ("success", LumiiPalette.success),
+                    ("caution", LumiiPalette.caution),
+                    ("unknown", LumiiPalette.unknown)
+                ]
+                for (name, state) in states where colourDistance(ink, state.value(for: scheme)) <= 0.18 {
+                    collisions.append("\(accent.rawValue)/\(name)/\(scheme.rawValue)")
+                }
+            }
+        }
+        // The default accent must never be one of them — see the test above.
+        XCTAssertFalse(
+            collisions.contains { $0.hasPrefix("\(LumiiAccent.default.rawValue)/") },
+            "the default accent collides with a state colour: \(collisions)"
+        )
+        // A ceiling, so a future palette change cannot quietly make this worse.
+        XCTAssertLessThanOrEqual(
+            collisions.count, 12,
+            "more accent/state hue collisions than the palette has accepted: \(collisions)"
+        )
+    }
+
+    /// Uncertainty is never carried by colour alone, so a user on a cool accent
+    /// can still tell "Lumii is not sure" from "Lumii is using your accent".
+    func testUncertaintyIsCarriedByWordAndSymbolNotOnlyColour() {
+        let names = LumiiConfidence.allCases.map(\.displayName)
+        let symbols = LumiiConfidence.allCases.map(\.symbolName)
+
+        XCTAssertEqual(Set(names).count, LumiiConfidence.allCases.count, "each confidence needs its own word")
+        XCTAssertEqual(Set(symbols).count, LumiiConfidence.allCases.count, "each confidence needs its own symbol")
+        XCTAssertFalse(LumiiConfidence.unknown.displayName.isEmpty)
+        XCTAssertFalse(LumiiConfidence.unknown.symbolName.isEmpty)
     }
 
     func testDarkSchemeIsWarmCharcoalNotInvertedLight() {
@@ -167,11 +215,29 @@ final class LumiiThemeControllerTests: XCTestCase {
         let defaults = makeDefaults()
         let first = LumiiThemeController(defaults: defaults)
         first.appearance = .dark
-        first.accent = .sea
+        first.accent = .eucalyptus
 
         let second = LumiiThemeController(defaults: defaults)
         XCTAssertEqual(second.appearance, .dark)
-        XCTAssertEqual(second.accent, .sea)
+        XCTAssertEqual(second.accent, .eucalyptus)
+    }
+
+    /// The palette was warmed up and six accents were renamed. A saved choice is
+    /// stored by `rawValue`, so without a migration someone who picked "plum"
+    /// would silently find themselves back on the default.
+    func testAnAccentSavedUnderItsOldNameSurvivesTheRename() {
+        let renamed: [String: LumiiAccent] = [
+            "ochre": .apricot, "olive": .sage, "indigo": .periwinkle,
+            "plum": .lilac, "sea": .eucalyptus, "slate": .stone
+        ]
+        for (oldName, expected) in renamed {
+            let defaults = makeDefaults()
+            defaults.set(oldName, forKey: LumiiThemeController.StorageKey.accent)
+            XCTAssertEqual(
+                LumiiThemeController(defaults: defaults).accent, expected,
+                "a closet saved with the \"\(oldName)\" accent should reopen as \(expected.rawValue)"
+            )
+        }
     }
 
     func testUnrecognisedStoredValuesFallBackToDefaults() {

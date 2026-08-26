@@ -115,9 +115,9 @@ public enum GettingReadyScope: String, Sendable, CaseIterable, Codable, Hashable
 
     public var displayName: String {
         switch self {
-        case .fastClothesAndShoes: "Clothes and shoes"
-        case .outfitWithLayers: "Layers and accessories"
-        case .fullLook: "The full look"
+        case .fastClothesAndShoes: "clothes and shoes"
+        case .outfitWithLayers: "layers and accessories"
+        case .fullLook: "the full look"
         }
     }
 }

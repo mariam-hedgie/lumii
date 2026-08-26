@@ -21,8 +21,8 @@ public enum LumiiScheme: String, Sendable, Hashable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .light: "Light"
-        case .dark: "Dark"
+        case .light: "light"
+        case .dark: "dark"
         }
     }
 }

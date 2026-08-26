@@ -207,7 +207,7 @@ final class ClosetCaptureModelTests: XCTestCase {
         await poor.read(try unusablePhoto())
 
         let sentence = try XCTUnwrap(poor.qualitySentence)
-        XCTAssertTrue(sentence.contains("Lumii will not guess from it"), sentence)
+        XCTAssertTrue(sentence.contains("lumii will not guess from it"), sentence)
     }
 
     // MARK: - Things a photograph cannot settle
@@ -246,7 +246,7 @@ final class ClosetCaptureModelTests: XCTestCase {
         XCTAssertNil(item.attributes.weight)
         XCTAssertNil(item.attributes.formality)
         XCTAssertTrue(item.fitNotes.isEmpty)
-        XCTAssertTrue(model.notVisibleInAPhoto.contains("Fabric"))
+        XCTAssertTrue(model.notVisibleInAPhoto.contains("fabric"))
     }
 
     // MARK: - Validation
@@ -327,13 +327,13 @@ final class ClosetCaptureModelTests: XCTestCase {
 
     func testAMissionQuotesTheUsersRequestBackToThemWordForWord() {
         let mission = CaptureMission(neededCategory: .shoes, requestWording: "dinner after class, cute but I need to walk")
-        XCTAssertEqual(mission.headline, "Add a shoes and Lumii can finish this.".replacingOccurrences(of: "a shoes", with: "a shoes"))
+        XCTAssertEqual(mission.headline, "add a shoes and lumii can finish this.".replacingOccurrences(of: "a shoes", with: "a shoes"))
         let reason = try? XCTUnwrap(mission.reason)
         XCTAssertTrue(reason?.contains("dinner after class, cute but I need to walk") == true)
     }
 
     func testAnOpenEndedMissionInventsNoReason() {
         XCTAssertNil(CaptureMission.openEnded.reason)
-        XCTAssertEqual(CaptureMission.openEnded.headline, "One piece at a time.")
+        XCTAssertEqual(CaptureMission.openEnded.headline, "one piece at a time.")
     }
 }

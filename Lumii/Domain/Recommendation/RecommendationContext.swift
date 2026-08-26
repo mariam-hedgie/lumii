@@ -101,7 +101,7 @@ public struct OutfitSlotPlan: Sendable, Equatable {
     /// day better with a dress than with a top and a bottom.
     public static func minimalOnePiece(for requirements: OutfitRequirements) -> OutfitSlotPlan {
         var slots: [PlannedSlot] = [
-            PlannedSlot(key: "main.onePiece", slot: .mainGarment, roles: RoleGroup.onePiece, isRequired: true, orderWithinSlot: 0, label: "the one-piece")
+            PlannedSlot(key: "main.onepiece", slot: .mainGarment, roles: RoleGroup.onePiece, isRequired: true, orderWithinSlot: 0, label: "the one-piece")
         ]
         if requirements.needsWarmLayer {
             slots.append(PlannedSlot(key: "layer.warm", slot: .functionalLayer, roles: RoleGroup.warmLayer, isRequired: true, orderWithinSlot: 0, label: "the layer"))
@@ -390,8 +390,8 @@ public struct RecommendationContext: Sendable {
                 applied.append(
                     .undetermined(
                         .sessionOverride,
-                        detail: "You said \u{201C}\(statement)\u{201D} for today. Lumii kept it visible but could not turn it into a rule.",
-                        because: "the override does not map to a factor Lumii scores"
+                        detail: "you said \u{201C}\(statement)\u{201D} for today. lumii kept it visible but could not turn it into a rule.",
+                        because: "the override does not map to a factor lumii scores"
                     )
                 )
                 continue
@@ -403,7 +403,7 @@ public struct RecommendationContext: Sendable {
                     direction: multiplier >= 1 ? .supports : .opposes,
                     contribution: 0,
                     evidence: .userConfirmed(statement),
-                    detail: "Just for today: \(override.effect.displayName) — \(statement)."
+                    detail: "just for today: \(override.effect.displayName) — \(statement)."
                 )
             )
         }

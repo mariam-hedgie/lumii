@@ -30,10 +30,19 @@ public struct LumiiTheme: Sendable, Hashable {
     public var paperEdge: Color { LumiiPalette.paperEdge.color }
 
     // Accent
-    public var accentColor: Color { accent.palette.accent.color }
-    public var onAccent: Color { accent.palette.onAccent.color }
-    public var accentWash: Color { accent.palette.accentWash.color }
-    public var accentEdge: Color { accent.palette.accentEdge.color }
+    //
+    // Two tokens, because a fill and a word have different contrast rules —
+    // see `LumiiAccent`. `accentFill` is a surface and never carries text;
+    // `accentInk` is text and never becomes a background.
+
+    /// The accent as a surface: buttons, the send circle, selected chips.
+    public var accentFill: Color { accent.palette.fill.color }
+    /// Text and icons drawn on `accentFill`.
+    public var onAccentFill: Color { accent.palette.onFill.color }
+    /// The accent as text or a glyph, on any ordinary ground or the wash.
+    public var accentInk: Color { accent.palette.ink.color }
+    public var accentWash: Color { accent.palette.wash.color }
+    public var accentEdge: Color { accent.palette.edge.color }
 
     // States
     public var success: Color { LumiiPalette.success.color }
@@ -87,7 +96,7 @@ private struct LumiiThemeModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.lumiiTheme, theme)
-            .tint(theme.accentColor)
+            .tint(theme.accentInk)
             .foregroundStyle(theme.textPrimary)
             .background(theme.ground.ignoresSafeArea())
             .preferredColorScheme(appearance.preferredColorScheme)

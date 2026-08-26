@@ -41,16 +41,16 @@ struct GarmentCaptureView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(theme.ground)
-            .navigationTitle("Add to closet")
+            .navigationTitle("add to closet")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("cancel") { dismiss() }
                 }
             }
             .safeAreaInset(edge: .bottom) { addBar }
-            .alert("Can’t add this yet", isPresented: $model.isShowingValidation) {
-                Button("OK", role: .cancel) {}
+            .alert("can’t add this yet", isPresented: $model.isShowingValidation) {
+                Button("ok", role: .cancel) {}
             } message: {
                 Text(model.validationMessage ?? "")
             }
@@ -117,10 +117,10 @@ struct GarmentCaptureView: View {
     private var emptyPhotoWell: some View {
         PaperSurface(elevation: .flat, fill: .sunken, padding: LumiiSpace.lg) {
             VStack(alignment: .leading, spacing: LumiiSpace.md) {
-                Text("A photo is optional")
+                Text("a photo is optional")
                     .lumiiFont(.headline)
                     .foregroundStyle(theme.textPrimary)
-                Text("If you send one, Lumii reads the colour off it on this device and shows you what it found before anything is saved. Photograph the garment itself — flat, or on a hanger. Lumii never looks for people in your photos and never asks for a picture of you.")
+                Text("if you send one, lumii reads the colour off it on this device and shows you what it found before anything is saved. photograph the garment itself — flat, or on a hanger. lumii never looks for people in your photos and never asks for a picture of you.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -134,20 +134,20 @@ struct GarmentCaptureView: View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
             HStack(spacing: LumiiSpace.sm) {
                 PhotosPicker(selection: $libraryItem, matching: .images, photoLibrary: .shared()) {
-                    CaptureSourceLabel(title: "Choose a photo", symbolName: "photo.on.rectangle.angled")
+                    CaptureSourceLabel(title: "choose a photo", symbolName: "photo.on.rectangle.angled")
                 }
 
                 if GarmentCameraPicker.isAvailable {
                     Button {
                         isShowingCamera = true
                     } label: {
-                        CaptureSourceLabel(title: "Take a photo", symbolName: "camera")
+                        CaptureSourceLabel(title: "take a photo", symbolName: "camera")
                     }
                 }
             }
 
             if !GarmentCameraPicker.isAvailable {
-                Text("This device has no camera Lumii can use, so only the photo library is offered.")
+                Text("this device has no camera lumii can use, so only the photo library is offered.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -159,13 +159,13 @@ struct GarmentCaptureView: View {
         PaperSurface(elevation: .flat, fill: .sunken, padding: LumiiSpace.lg) {
             HStack(spacing: LumiiSpace.sm) {
                 ProgressView()
-                Text("Reading this photo on your phone…")
+                Text("reading this photo on your phone…")
                     .lumiiFont(.callout)
                     .foregroundStyle(theme.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Reading this photo on your phone")
+        .accessibilityLabel("reading this photo on your phone")
     }
 
     private func refusedWell(_ message: String) -> some View {
@@ -178,7 +178,7 @@ struct GarmentCaptureView: View {
                     .lumiiFont(.callout)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("You can still add this piece by name — nothing here depends on a photo.")
+                Text("you can still add this piece by name — nothing here depends on a photo.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -191,7 +191,7 @@ struct GarmentCaptureView: View {
     private var photoPreview: some View {
         if let photo = model.photo {
             VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                Image(photo, scale: 1, label: Text("The garment photo you chose"))
+                Image(photo, scale: 1, label: Text("the garment photo you chose"))
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
@@ -204,12 +204,12 @@ struct GarmentCaptureView: View {
                     .lumiiElevation(.resting)
 
                 HStack(spacing: LumiiSpace.xs) {
-                    LumiiChip("Use a different photo", symbolName: "arrow.triangle.2.circlepath", tone: .neutral) {
+                    LumiiChip("use a different photo", symbolName: "arrow.triangle.2.circlepath", tone: .neutral) {
                         model.discardPhoto()
                     }
                 }
 
-                Text("This photo stays on your phone and in this session only. Lumii has no place to file garment images yet, so it is used to read colour and then let go.")
+                Text("this photo stays on your phone and in this session only. lumii has no place to file garment images yet, so it is used to read colour and then let go.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -221,17 +221,17 @@ struct GarmentCaptureView: View {
 
     private var pieceSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
-            Text("THE PIECE")
+            Text("the piece")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
 
             nameField
 
             if let suggestion = model.suggestedName {
-                LumiiChip("Call it “\(suggestion)”", symbolName: "text.quote", tone: .accent) {
+                LumiiChip("call it “\(suggestion)”", symbolName: "text.quote", tone: .accent) {
                     model.useSuggestedName()
                 }
-                .accessibilityLabel("Use the suggested name, \(suggestion)")
+                .accessibilityLabel("use the suggested name, \(suggestion)")
             }
 
             categoryPicker
@@ -242,7 +242,7 @@ struct GarmentCaptureView: View {
 
     private var nameField: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xxs) {
-            TextField("What do you call it?", text: $model.name)
+            TextField("what do you call it?", text: $model.name)
                 .lumiiFont(.body)
                 .foregroundStyle(theme.textPrimary)
                 .textInputAutocapitalization(.sentences)
@@ -261,7 +261,7 @@ struct GarmentCaptureView: View {
                 .accessibilityLabel("Name")
                 .accessibilityIdentifier("Name")
 
-            Text("Your words, kept as you type them.")
+            Text("your words, kept as you type them.")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
         }
@@ -269,7 +269,7 @@ struct GarmentCaptureView: View {
 
     private var categoryPicker: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("Shelf")
+            Text("shelf")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
             LumiiFlowLayout {
@@ -288,7 +288,7 @@ struct GarmentCaptureView: View {
 
     private var availabilityPicker: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("Right now it is")
+            Text("right now it is")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
             LumiiFlowLayout {
@@ -307,7 +307,7 @@ struct GarmentCaptureView: View {
 
     private var warmthControl: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("How warm is it?")
+            Text("how warm is it?")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
 
@@ -325,19 +325,19 @@ struct GarmentCaptureView: View {
                             .foregroundStyle(theme.textPrimary)
                     }
                     .frame(minHeight: LumiiSpace.minimumTouchTarget)
-                    .accessibilityLabel("Warmth")
+                    .accessibilityLabel("warmth")
                 }
-                LumiiChip("Actually, I'm not sure", tone: .neutral) {
+                LumiiChip("actually, i'm not sure", tone: .neutral) {
                     model.clearWarmth()
                 }
             } else {
                 UncertaintyLabel(
-                    claim: "Not known yet",
+                    claim: "not known yet",
                     confidence: .unknown,
-                    source: .nothingYet(needs: "you telling Lumii, since a photo cannot show it"),
+                    source: .nothingYet(needs: "you telling lumii, since a photo cannot show it"),
                     layout: .inline
                 )
-                LumiiChip("Set how warm it is", symbolName: "thermometer.medium", tone: .neutral) {
+                LumiiChip("set how warm it is", symbolName: "thermometer.medium", tone: .neutral) {
                     model.stateWarmth(2)
                 }
             }
@@ -348,11 +348,11 @@ struct GarmentCaptureView: View {
 
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("YOUR NOTE")
+            Text("your note")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
 
-            TextField("Anything real about this piece?", text: $model.note, axis: .vertical)
+            TextField("anything real about this piece?", text: $model.note, axis: .vertical)
                 .lumiiFont(.body)
                 .foregroundStyle(theme.textPrimary)
                 .lineLimit(3...6)
@@ -365,10 +365,10 @@ struct GarmentCaptureView: View {
                     RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous)
                         .strokeBorder(theme.separator, lineWidth: 1)
                 }
-                .accessibilityLabel("Your note")
+                .accessibilityLabel("your note")
                 .accessibilityIdentifier("Original item note")
 
-            Text("Kept word for word. Lumii will never swap your wording for a tidier tag of its own.")
+            Text("kept word for word. lumii will never swap your wording for a tidier tag of its own.")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -384,13 +384,13 @@ struct GarmentCaptureView: View {
     private var addBar: some View {
         VStack(spacing: LumiiSpace.xs) {
             if model.unconfirmedProposalCount > 0 {
-                Text("\(model.unconfirmedProposalCount) of Lumii's guesses are still unanswered. They will be saved as guesses, not as facts.")
+                Text("\(model.unconfirmedProposalCount) of lumii's guesses are still unanswered. they will be saved as guesses, not as facts.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Add") { add() }
+            Button("add") { add() }
                 .buttonStyle(.lumiiPrimary)
         }
         .padding(.horizontal, LumiiSpace.screenMargin)
@@ -410,13 +410,13 @@ struct GarmentCaptureView: View {
     private func loadFromLibrary(_ item: PhotosPickerItem) async {
         do {
             guard let data = try await item.loadTransferable(type: Data.self) else {
-                model.rejectPhoto(reason: "Lumii could not read that item as a photo.")
+                model.rejectPhoto(reason: "lumii could not read that item as a photo.")
                 libraryItem = nil
                 return
             }
             await model.readPhoto(data: data)
         } catch {
-            model.rejectPhoto(reason: "Lumii could not load that photo out of your library. Picking it again usually works.")
+            model.rejectPhoto(reason: "lumii could not load that photo out of your library. picking it again usually works.")
         }
         libraryItem = nil
     }

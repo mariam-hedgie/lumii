@@ -16,7 +16,7 @@ final class LumiiSampleClosetTests: XCTestCase {
 
     func testEveryDemoPieceIsExplicitlyFictionalAndHasNoImageOrFitClaim() {
         XCTAssertTrue(LumiiSampleCloset.items.allSatisfy { item in
-            item.images.isEmpty && item.fitNotes.isEmpty && item.originalNote.contains("Fictional sample")
+            item.images.isEmpty && item.fitNotes.isEmpty && item.originalNote.contains("fictional sample")
         })
     }
 }

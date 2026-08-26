@@ -49,7 +49,7 @@ final class OutfitDependencyTests: XCTestCase {
         XCTAssertEqual(dependency.kind, .requiresSolution)
         XCTAssertEqual(dependency.explanation, "This square neckline exposes everyday bra straps.")
         XCTAssertEqual(dependency.options.count, 3)
-        XCTAssertTrue(dependency.options.contains("Wear the straps visible on purpose"))
+        XCTAssertTrue(dependency.options.contains("wear the straps visible on purpose"))
         XCTAssertTrue(dependency.satisfyingRoles.contains(.convertibleBra))
         XCTAssertTrue(dependency.resolution.isOutstanding)
     }

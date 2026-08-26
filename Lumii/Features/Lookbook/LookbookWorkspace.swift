@@ -56,7 +56,7 @@ public final class LookbookWorkspace {
         do {
             library = try store.load()
         } catch {
-            storageProblem = "Lumii could not read your saved lookbooks. Nothing has been lost — this session starts empty until it can."
+            storageProblem = "lumii could not read your saved lookbooks. nothing has been lost — this session starts empty until it can."
         }
 
         if let model {
@@ -171,7 +171,7 @@ public final class LookbookWorkspace {
             try store.save(library)
             storageProblem = nil
         } catch {
-            storageProblem = "Lumii could not save that yet. It is still here for this session — please try again."
+            storageProblem = "lumii could not save that yet. it is still here for this session — please try again."
         }
     }
 }

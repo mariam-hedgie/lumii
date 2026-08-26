@@ -42,7 +42,7 @@ public struct LumiiChip: View {
     private var foreground: Color {
         switch tone {
         case .neutral: isSelected ? theme.textPrimary : theme.textSecondary
-        case .accent: theme.accentColor
+        case .accent: theme.accentInk
         case .success: theme.success
         case .caution: theme.caution
         case .unknown: theme.unknown

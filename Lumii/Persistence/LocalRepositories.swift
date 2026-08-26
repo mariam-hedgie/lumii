@@ -15,8 +15,14 @@ public struct LocalClosetRepository: ClosetStoring {
         return LocalClosetRepository(fileURL: directory.appendingPathComponent("closet.json"))
     }
 
+    /// A closet file exists once anything has been saved — including an
+    /// explicit "remove everything", which writes an empty array.
+    public var hasStoredCloset: Bool {
+        FileManager.default.fileExists(atPath: fileURL.path)
+    }
+
     public func load() throws -> [ClosetItem] {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+        guard hasStoredCloset else {
             return []
         }
 

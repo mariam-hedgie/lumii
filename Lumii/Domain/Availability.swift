@@ -32,19 +32,19 @@ public enum Availability: String, Sendable, CaseIterable, Codable, Equatable, Ha
 
     public var displayName: String {
         switch self {
-        case .clean: "Clean"
-        case .wornButRewearable: "Worn, still fine"
-        case .laundry: "In the laundry"
-        case .drying: "Drying"
-        case .tailoring: "At the tailor"
-        case .repair: "Being repaired"
-        case .lent: "Lent out"
-        case .packed: "Packed"
-        case .stored: "In storage"
-        case .listed: "Listed for resale"
-        case .donated: "Donated"
-        case .lost: "Lost"
-        case .unavailable: "Unavailable"
+        case .clean: "clean"
+        case .wornButRewearable: "worn, still fine"
+        case .laundry: "in the laundry"
+        case .drying: "drying"
+        case .tailoring: "at the tailor"
+        case .repair: "being repaired"
+        case .lent: "lent out"
+        case .packed: "packed"
+        case .stored: "in storage"
+        case .listed: "listed for resale"
+        case .donated: "donated"
+        case .lost: "lost"
+        case .unavailable: "unavailable"
         }
     }
 

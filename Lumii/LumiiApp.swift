@@ -4,8 +4,18 @@ import SwiftUI
 struct LumiiApp: App {
     @State private var model = LumiiApp.makeInitialModel()
 
+    /// The launch argument UI tests pass so a run starts from a clean, in-memory
+    /// closet instead of inheriting whatever the simulator happens to hold.
+    ///
+    /// The name says what it does. An earlier name said "reset ... local closet",
+    /// which described a destructive act this flag has never performed and must
+    /// never grow into: it selects an in-memory store, so the person's real
+    /// `closet.json`, `outfits.json`, and `outfit-feedback.json` are not read,
+    /// not written, and not deleted.
+    static let inMemoryStoreLaunchArgument = "-lumiiUseInMemoryStore"
+
     private static func makeInitialModel() -> LumiiAppModel {
-        if ProcessInfo.processInfo.arguments.contains("-resetLumiiLocalClosetForTesting") {
+        if ProcessInfo.processInfo.arguments.contains(inMemoryStoreLaunchArgument) {
             return .preview()
         }
         return .live()

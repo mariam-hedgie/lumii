@@ -50,12 +50,12 @@ public final class TodaySession {
         public let detail: String
 
         public static let blank = Clue(
-            headline: "Give me one tiny clue.",
-            detail: "Where you're going, or how you want to feel. Two words is plenty."
+            headline: "give me one tiny clue.",
+            detail: "where you're going, or how you want to feel. two words is plenty."
         )
 
         public static func couldNotRead(_ reason: String) -> Clue {
-            Clue(headline: "Give me one tiny clue.", detail: reason)
+            Clue(headline: "give me one tiny clue.", detail: reason)
         }
     }
 
@@ -210,7 +210,7 @@ public final class TodaySession {
                 layerID: layer.id,
                 slot: layer.slot,
                 role: layer.role,
-                label: slotAlternatives?.label ?? layer.slot.displayName.lowercased(),
+                label: slotAlternatives?.label ?? layer.slot.displayName,
                 item: item,
                 isPreviewed: isPreviewed || (isPreviewingReference && referencePaste?.result?.placements.contains(where: { $0.layerID == layer.id }) == true),
                 fact: fact(forLayer: layer, item: item, isSubstituted: item.id != originalID),
@@ -241,9 +241,9 @@ public final class TodaySession {
         if let caveat = recommendation.caveats.first { return caveat.text }
         if let whole = recommendation.reason.clauses.first(where: { $0.itemID == nil }) { return whole.text }
         if let gap = recommendation.gaps.first {
-            return "Complete as it stands — \(gap.label) is the only thing Lumii would still add."
+            return "complete as it stands — \(gap.label) is the only thing lumii would still add."
         }
-        return "Nothing you said rules anything out, so this is the strongest complete look your closet can make."
+        return "nothing you said rules anything out, so this is the strongest complete look your closet can make."
     }
 
     // MARK: - Swap options
@@ -271,7 +271,7 @@ public final class TodaySession {
         // is an alternative to — so offer it back explicitly once it is off.
         if base.id != original.id, showing.id != original.id {
             options.insert(
-                SwapOption(item: original, reason: "back to the piece Lumii picked first"),
+                SwapOption(item: original, reason: "back to the piece lumii picked first"),
                 at: 0
             )
         }
@@ -315,7 +315,7 @@ public final class TodaySession {
             return
         } catch {
             clearLook()
-            phase = .clue(.couldNotRead("Lumii could not read that one. Try naming the place or the feeling."))
+            phase = .clue(.couldNotRead("lumii could not read that one. try naming the place or the feeling."))
             return
         }
 
@@ -545,7 +545,7 @@ public final class TodaySession {
             savedAt: savedAt,
             graph: outfit
         ))
-        savedConfirmation = saved ? "Saved to Today" : nil
+        savedConfirmation = saved ? "saved to today" : nil
         return saved
     }
 
@@ -561,7 +561,7 @@ public final class TodaySession {
     /// nothing and claims nothing: the user's words stay in the composer,
     /// exactly as they typed them, until they ask again.
     public func saveForLater() {
-        parkedNote = "Kept for now. Your words are still in the box - add the piece whenever you like and ask again."
+        parkedNote = "kept for now. your words are still in the box - add the piece whenever you like and ask again."
         phase = .resting
     }
 
@@ -580,7 +580,7 @@ public final class TodaySession {
         }
         if isSubstituted {
             return PieceFact(
-                text: "You put this in place of Lumii's first pick.",
+                text: "you put this in place of lumii's first pick.",
                 ground: .userConfirmed("you chose it")
             )
         }

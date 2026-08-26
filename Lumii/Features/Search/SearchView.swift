@@ -47,11 +47,11 @@ public struct SearchView: View {
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
             if search.hasQuery {
-                Text("What you asked for")
+                Text("what you asked for")
                     .lumiiFont(.title)
                     .foregroundStyle(theme.textPrimary)
             } else {
-                Text("Find a piece,\nin your own words.")
+                Text("find a piece,\nin your own words.")
                     .lumiiFont(.display)
                     .foregroundStyle(theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -70,7 +70,7 @@ public struct SearchView: View {
                 .accessibilityHidden(true)
 
             TextField(
-                "black trousers, or something warm I can walk in",
+                "black trousers, or something warm i can walk in",
                 text: $search.queryText,
                 axis: .vertical
             )
@@ -81,8 +81,8 @@ public struct SearchView: View {
             .submitLabel(.search)
             .focused($isFieldFocused)
             .onSubmit(runSearch)
-            .accessibilityLabel("Search your closet")
-            .accessibilityHint("Type a colour, a category, or a whole sentence")
+            .accessibilityLabel("search your closet")
+            .accessibilityHint("type a colour, a category, or a whole sentence")
 
             if !search.queryText.isEmpty {
                 Button(action: clearQuery) {
@@ -91,17 +91,17 @@ public struct SearchView: View {
                         .frame(width: LumiiSpace.minimumTouchTarget, height: LumiiSpace.minimumTouchTarget)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Clear the search")
+                .accessibilityLabel("clear the search")
             }
 
             Button(action: runSearch) {
                 Image(systemName: "arrow.forward")
                     .font(.headline)
-                    .foregroundStyle(theme.onAccent)
+                    .foregroundStyle(theme.onAccentFill)
                     .frame(width: LumiiSpace.minimumTouchTarget, height: LumiiSpace.minimumTouchTarget)
-                    .background(Circle().fill(theme.accentColor))
+                    .background(Circle().fill(theme.accentFill))
             }
-            .accessibilityLabel("Search")
+            .accessibilityLabel("search")
             .disabled(search.queryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .opacity(search.queryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.4 : 1)
         }
@@ -127,13 +127,13 @@ public struct SearchView: View {
                 .foregroundStyle(theme.textTertiary)
 
             LumiiChip(
-                "Wearable today",
+                "wearable today",
                 symbolName: "checkmark.seal",
                 tone: search.isApplied(.wearableToday) ? .accent : .neutral,
                 isSelected: search.isApplied(.wearableToday),
                 action: { search.toggle(.wearableToday) }
             )
-            .accessibilityLabel("Only pieces you can wear today")
+            .accessibilityLabel("only pieces you can wear today")
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: LumiiSpace.xs) {
@@ -172,7 +172,7 @@ public struct SearchView: View {
                                 action: { toggleDisclosure(of: facet.id) }
                             )
                             .accessibilityLabel(facet.accessibilityDescription)
-                            .accessibilityHint("Shows what this filter means, and how to remove it")
+                            .accessibilityHint("shows what this filter means, and how to remove it")
                         }
                     }
                 }
@@ -196,12 +196,12 @@ public struct SearchView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: LumiiSpace.xs) {
-                    Button(facet.isExcluded ? "Look for \(facet.value.displayName) instead" : "Look for everything except this") {
+                    Button(facet.isExcluded ? "look for \(facet.value.displayName) instead" : "look for everything except this") {
                         search.toggleExclusion(facetID: facet.id)
                     }
                     .buttonStyle(.lumiiSecondary)
 
-                    Button("Remove") {
+                    Button("remove") {
                         openedFacetID = nil
                         search.remove(facetID: facet.id)
                     }
@@ -253,8 +253,8 @@ public struct SearchView: View {
                 .map { "\u{201C}\($0)\u{201D}" }
                 .joined(separator: ", ")
             UncertaintyLabel(
-                label: "Not read",
-                claim: "Lumii could not read \(quoted).",
+                label: "not read",
+                claim: "lumii could not read \(quoted).",
                 confidence: .unknown,
                 source: .nothingYet(needs: "it is not a colour, a category, or a word in any piece you own")
             )
@@ -277,7 +277,7 @@ public struct SearchView: View {
                 }
 
                 if !search.results.notWearableNow.isEmpty {
-                    Text("OWNED, BUT NOT TODAY")
+                    Text("owned, but not today")
                         .lumiiFont(.eyebrow)
                         .foregroundStyle(theme.textTertiary)
                         .padding(.top, LumiiSpace.xs)
@@ -287,7 +287,7 @@ public struct SearchView: View {
                 }
 
                 if !search.results.undecided.isEmpty {
-                    Text("LUMII COULD NOT JUDGE THESE")
+                    Text("lumii could not judge these")
                         .lumiiFont(.eyebrow)
                         .foregroundStyle(theme.textTertiary)
                         .padding(.top, LumiiSpace.xs)
@@ -308,7 +308,7 @@ public struct SearchView: View {
     private var wideningCard: some View {
         PaperSurface(fill: .surface) {
             VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-                Text("WHAT WOULD WIDEN THIS")
+                Text("what would widen this")
                     .lumiiFont(.eyebrow)
                     .foregroundStyle(theme.textTertiary)
                 ForEach(search.results.widenings) { widening in
@@ -331,12 +331,12 @@ public struct SearchView: View {
 
     private var restingState: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-            Text("Search reads plain words \u{2014} \u{201C}black\u{201D}, \u{201C}shoes\u{201D}, \u{201C}in the laundry\u{201D} \u{2014} and whole sentences. It shows you exactly what it understood, and you can change any part of it.")
+            Text("search reads plain words \u{2014} \u{201C}black\u{201D}, \u{201C}shoes\u{201D}, \u{201C}in the laundry\u{201D} \u{2014} and whole sentences. it shows you exactly what it understood, and you can change any part of it.")
                 .lumiiFont(.body)
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("TRY")
+            Text("try")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
                 .padding(.top, LumiiSpace.xs)
@@ -367,7 +367,7 @@ public struct SearchView: View {
 
     private static let examples = [
         "something warm that isn't black",
-        "shoes I can wear today",
+        "shoes i can wear today",
         "everything in the laundry"
     ]
 
@@ -431,12 +431,12 @@ private struct SearchResultRow: View {
                     ForEach(match.noteEvidence, id: \.self) { evidence in
                         Text(evidence)
                             .lumiiFont(.caption)
-                            .foregroundStyle(theme.accentColor)
+                            .foregroundStyle(theme.accentInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     if let reason = match.unavailabilityExplanation {
-                        LumiiChip("Not today \u{2014} \(reason)", symbolName: "clock", tone: .caution)
+                        LumiiChip("not today \u{2014} \(reason)", symbolName: "clock", tone: .caution)
                             .padding(.top, LumiiSpace.hair)
                     }
                 }
@@ -457,7 +457,7 @@ private struct SearchResultRow: View {
         var parts = [match.item.name, subtitle]
         parts += match.reasons
         parts += match.noteEvidence
-        if let reason = match.unavailabilityExplanation { parts.append("Not wearable today: \(reason)") }
+        if let reason = match.unavailabilityExplanation { parts.append("not wearable today: \(reason)") }
         return parts.joined(separator: ". ")
     }
 
@@ -500,7 +500,7 @@ private struct UndecidedResultRow: View {
     }
 }
 
-#Preview("Search") {
+#Preview("search") {
     SearchView()
         .environment(LumiiAppModel.preview())
         .lumiiTheme(accent: .terracotta, appearance: .light)

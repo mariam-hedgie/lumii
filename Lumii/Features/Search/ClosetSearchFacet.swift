@@ -26,23 +26,23 @@ public enum SearchFacetValue: Sendable, Equatable, Hashable {
     /// The heading this facet sits under in the filter sheet.
     public var groupTitle: String {
         switch self {
-        case .category: "Category"
-        case .role: "Worn as"
-        case .colour: "Colour"
-        case .availability: "State"
-        case .wearableToday: "State"
-        case .warmth: "Warmth"
-        case .nameContains: "Words"
+        case .category: "category"
+        case .role: "worn as"
+        case .colour: "colour"
+        case .availability: "state"
+        case .wearableToday: "state"
+        case .warmth: "warmth"
+        case .nameContains: "words"
         }
     }
 
     /// What the chip says when the facet is included.
     public var displayName: String {
         switch self {
-        case .category(let category): category.displayName.lowercased()
+        case .category(let category): category.displayName
         case .role(let role): role.displayName
         case .colour(let name): name
-        case .availability(let availability): availability.displayName.lowercased()
+        case .availability(let availability): availability.displayName
         case .wearableToday: "wearable today"
         case .warmth(let need): need.chipName
         case .nameContains(let word): "\u{201C}\(word)\u{201D} in the name"
@@ -54,23 +54,23 @@ public enum SearchFacetValue: Sendable, Equatable, Hashable {
     public var ruleDescription: String {
         switch self {
         case .category(let category):
-            "Pieces filed under \(category.displayName.lowercased())."
+            "pieces filed under \(category.displayName)."
         case .role(let role):
-            "Pieces you said can be worn as \(role.displayName)."
+            "pieces you said can be worn as \(role.displayName)."
         case .colour(let name):
-            "Pieces with \(name) recorded as a colour, or \(name) in the name or your note."
+            "pieces with \(name) recorded as a colour, or \(name) in the name or your note."
         case .availability(let availability):
-            "Pieces marked \u{201C}\(availability.displayName)\u{201D}."
+            "pieces marked \u{201C}\(availability.displayName)\u{201D}."
         case .wearableToday:
-            "Pieces that are available, in a wearable condition, and within reach."
+            "pieces that are available, in a wearable condition, and within reach."
         case .warmth(let need):
             if let band = SearchFacetValue.warmthBand(for: need) {
-                "Pieces at warmth \(band.lowerBound)\u{2013}\(band.upperBound) on Lumii's 0\u{2013}5 scale, which is what \u{201C}\(need.chipName)\u{201D} asks of one garment."
+                "pieces at warmth \(band.lowerBound)\u{2013}\(band.upperBound) on lumii's 0\u{2013}5 scale, which is what \u{201C}\(need.chipName)\u{201D} asks of one garment."
             } else {
-                "A day that changes asks for layers rather than one warmth band."
+                "a day that changes asks for layers rather than one warmth band."
             }
         case .nameContains(let word):
-            "Pieces with \u{201C}\(word)\u{201D} in the name or in your note."
+            "pieces with \u{201C}\(word)\u{201D} in the name or in your note."
         }
     }
 
@@ -144,13 +144,13 @@ public struct SearchFacet: Identifiable, Sendable, Equatable, Hashable {
     /// words, and naming the rule it applies either way.
     public var explanation: String {
         let rule = isExcluded
-            ? "Pieces this does *not* describe. " + value.ruleDescription
+            ? "pieces this does *not* describe. " + value.ruleDescription
             : value.ruleDescription
         switch origin {
         case .chosen:
-            return "You chose this filter. \(rule)"
+            return "you chose this filter. \(rule)"
         case .readFromText(let quoted):
-            return "Lumii read this from what you wrote: \u{201C}\(quoted)\u{201D}. \(rule)"
+            return "lumii read this from what you wrote: \u{201C}\(quoted)\u{201D}. \(rule)"
         }
     }
 

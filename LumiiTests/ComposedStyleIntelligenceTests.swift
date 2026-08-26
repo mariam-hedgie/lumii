@@ -87,7 +87,7 @@ final class ComposedStyleIntelligenceTests: XCTestCase {
         XCTAssertEqual(understanding.source, .onDeviceModel)
         XCTAssertFalse(understanding.source.usedFallback)
         XCTAssertEqual(understanding.activeConstraints.map(\.value), [.intent(.playful)])
-        XCTAssertEqual(understanding.source.explanation, "Read on your device by Apple Intelligence.")
+        XCTAssertEqual(understanding.source.explanation, "read on your device by apple intelligence.")
     }
 
     // MARK: - When it does not
@@ -99,7 +99,7 @@ final class ComposedStyleIntelligenceTests: XCTestCase {
         XCTAssertEqual(understanding.source, .deterministicAfterModelUnavailable(.deviceNotEligible))
         XCTAssertTrue(understanding.source.usedFallback)
         XCTAssertFalse(understanding.source.isModelBacked)
-        XCTAssertTrue(understanding.source.explanation.contains("this device can't run Apple Intelligence"))
+        XCTAssertTrue(understanding.source.explanation.contains("this device can't run apple intelligence"))
     }
 
     func testASlowModelFallsBackAndSaysHowLongItWaited() async throws {

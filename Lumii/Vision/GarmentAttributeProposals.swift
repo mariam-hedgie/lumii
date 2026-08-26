@@ -245,16 +245,16 @@ public struct GarmentVisionAnalysis: Sendable, Equatable {
     /// What Lumii would say out loud about this photo.
     public var summary: String {
         guard let palette else {
-            return "Lumii could not read a colour from this photo."
+            return "lumii could not read a colour from this photo."
         }
         let leading = palette.dominant
-        var sentence = "Looks like \(leading.naming.qualifiedFamilyPhrase) — \(leading.name)"
+        var sentence = "looks like \(leading.naming.qualifiedFamilyPhrase) — \(leading.name)"
         if let supporting = palette.supporting.first {
             sentence += ", with \(supporting.name)"
         }
         sentence += "."
         if surface.surface == .patterned {
-            sentence += " It reads as patterned rather than solid."
+            sentence += " it reads as patterned rather than solid."
         }
         return sentence
     }

@@ -79,7 +79,7 @@ struct TodayPieceTile: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(piece.item.name), \(piece.label)")
-            .accessibilityHint("Shows what this piece is doing in the look")
+            .accessibilityHint("shows what this piece is doing in the look")
             .accessibilityAddTraits(isSelected ? [.isSelected] : [])
 
             // The caption is the garment's name, set the way a catalogue sets
@@ -95,7 +95,7 @@ struct TodayPieceTile: View {
 
                 Text(piece.isPreviewed ? "trying on \u{00B7} \(piece.label)" : piece.label)
                     .lumiiFont(.caption)
-                    .foregroundStyle(piece.isPreviewed ? theme.accentColor : theme.textTertiary)
+                    .foregroundStyle(piece.isPreviewed ? theme.accentInk : theme.textTertiary)
                     .lineLimit(1)
             }
         }
@@ -129,7 +129,7 @@ struct TodayPieceTile: View {
     }
 
     private var borderColour: Color {
-        if piece.isPreviewed { return theme.accentColor }
+        if piece.isPreviewed { return theme.accentInk }
         if isSelected { return theme.accentEdge }
         return theme.paperEdge
     }

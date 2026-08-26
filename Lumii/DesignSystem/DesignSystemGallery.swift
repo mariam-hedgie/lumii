@@ -53,13 +53,13 @@ public struct DesignSystemGallery: View {
 
     private var masthead: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-            Text("WARM EDITORIAL")
+            Text("warm editorial")
                 .lumiiFont(.eyebrow)
-                .foregroundStyle(theme.accentColor)
-            Text("The Lumii\ndesign system")
+                .foregroundStyle(theme.accentInk)
+            Text("the lumii\ndesign system")
                 .lumiiFont(.display)
                 .foregroundStyle(theme.textPrimary)
-            Text("Ivory paper, deep warm ink, one accent you choose. Garments are the visual event; the interface is the page they sit on.")
+            Text("ivory paper, deep warm ink, one accent you choose. garments are the visual event; the interface is the page they sit on.")
                 .lumiiFont(.body)
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -70,7 +70,7 @@ public struct DesignSystemGallery: View {
 
     private var appearanceSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
-            SectionHeader(title: "Appearance", note: "Light, dark, or follow the device. Saved to UserDefaults.")
+            SectionHeader(title: "appearance", note: "light, dark, or follow the device. saved to userdefaults.")
             LumiiFlowLayout() {
                 ForEach(LumiiAppearance.allCases) { option in
                     LumiiChip(
@@ -82,7 +82,7 @@ public struct DesignSystemGallery: View {
                     }
                 }
             }
-            Text("Now showing: \(scheme.label)\(controller.appearance == .system ? " (from the device)" : "")")
+            Text("now showing: \(scheme.label)\(controller.appearance == .system ? " (from the device)" : "")")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
         }
@@ -93,29 +93,29 @@ public struct DesignSystemGallery: View {
     private var colourSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
             SectionHeader(
-                title: "Colour",
-                note: "Semantic tokens only. Ratios are computed live against the \(scheme.label.lowercased()) ground."
+                title: "colour",
+                note: "semantic tokens only. ratios are computed live against the \(scheme.label.lowercased()) ground."
             )
 
-            SwatchGroup(title: "Grounds", scheme: scheme, rows: [
+            SwatchGroup(title: "grounds", scheme: scheme, rows: [
                 SwatchRow(name: "ground", token: LumiiPalette.ground, role: .ground),
                 SwatchRow(name: "surface", token: LumiiPalette.surface, role: .ground),
                 SwatchRow(name: "raised", token: LumiiPalette.raised, role: .ground),
                 SwatchRow(name: "sunken", token: LumiiPalette.sunken, role: .ground)
             ])
 
-            SwatchGroup(title: "Ink", scheme: scheme, rows: [
-                SwatchRow(name: "textPrimary", token: LumiiPalette.textPrimary, role: .text),
-                SwatchRow(name: "textSecondary", token: LumiiPalette.textSecondary, role: .text),
-                SwatchRow(name: "textTertiary", token: LumiiPalette.textTertiary, role: .text)
+            SwatchGroup(title: "ink", scheme: scheme, rows: [
+                SwatchRow(name: "textprimary", token: LumiiPalette.textPrimary, role: .text),
+                SwatchRow(name: "textsecondary", token: LumiiPalette.textSecondary, role: .text),
+                SwatchRow(name: "texttertiary", token: LumiiPalette.textTertiary, role: .text)
             ])
 
-            SwatchGroup(title: "Lines", scheme: scheme, rows: [
+            SwatchGroup(title: "lines", scheme: scheme, rows: [
                 SwatchRow(name: "separator", token: LumiiPalette.separator, role: .line),
-                SwatchRow(name: "paperEdge", token: LumiiPalette.paperEdge, role: .line)
+                SwatchRow(name: "paperedge", token: LumiiPalette.paperEdge, role: .line)
             ])
 
-            SwatchGroup(title: "States", scheme: scheme, rows: [
+            SwatchGroup(title: "states", scheme: scheme, rows: [
                 SwatchRow(name: "success", token: LumiiPalette.success, role: .text),
                 SwatchRow(name: "caution", token: LumiiPalette.caution, role: .text),
                 SwatchRow(name: "unknown", token: LumiiPalette.unknown, role: .text)
@@ -123,10 +123,10 @@ public struct DesignSystemGallery: View {
 
             PaperSurface(elevation: .flat, fill: .surface) {
                 VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                    Text("Why “unknown” has its own colour")
+                    Text("why “unknown” has its own colour")
                         .lumiiFont(.headline)
                         .foregroundStyle(theme.textPrimary)
-                    Text("Lumii says “I'm not sure” often, and that has to look calm rather than broken. The unknown token is a cool slate — legibly not the terracotta accent, not success, not caution — so uncertainty reads as honesty instead of an error.")
+                    Text("lumii says “i'm not sure” often, and that has to look calm rather than broken. the unknown token is a cool slate — legibly not the terracotta accent, not success, not caution — so uncertainty reads as honesty instead of an error.")
                         .lumiiFont(.callout)
                         .foregroundStyle(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -140,8 +140,8 @@ public struct DesignSystemGallery: View {
     private var accentSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
             SectionHeader(
-                title: "Accent",
-                note: "Each accent is authored twice — deeper for paper, lighter for charcoal — so both clear WCAG AA."
+                title: "accent",
+                note: "each accent is authored twice — deeper for paper, lighter for charcoal — so both clear wcag aa."
             )
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 104), spacing: LumiiSpace.xs)],
@@ -157,7 +157,7 @@ public struct DesignSystemGallery: View {
                     }
                 }
             }
-            Text("\(controller.accent.displayName) · \(controller.accent.palette.accent.value(for: scheme).hexString) · \(ratioText(controller.accent.palette.accent, on: LumiiPalette.ground)) on ground · \(ratioText(controller.accent.palette.onAccent, on: controller.accent.palette.accent)) for text on the filled accent.")
+            Text("\(controller.accent.displayName) · fill \(controller.accent.palette.fill.value(for: scheme).hexString) at \(ratioText(controller.accent.palette.fill, on: LumiiPalette.ground)) on ground (needs 3:1 as a surface) · ink \(controller.accent.palette.ink.value(for: scheme).hexString) at \(ratioText(controller.accent.palette.ink, on: LumiiPalette.ground)) (needs 4.5:1 as text) · \(ratioText(controller.accent.palette.onFill, on: controller.accent.palette.fill)) for text on the fill.")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -173,8 +173,8 @@ public struct DesignSystemGallery: View {
     private var typographySection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
             SectionHeader(
-                title: "Type",
-                note: "Serif display, geometric sans for anything you operate. Every size scales with Dynamic Type."
+                title: "type",
+                note: "one rounded family at every size, set in lowercase. every size scales with dynamic type."
             )
             VStack(alignment: .leading, spacing: LumiiSpace.lg) {
                 ForEach(LumiiTypeStyle.allCases) { style in
@@ -197,13 +197,13 @@ public struct DesignSystemGallery: View {
 
     private func specimen(for style: LumiiTypeStyle) -> String {
         switch style {
-        case .display: "What are we getting dressed for?"
-        case .title: "Here's the move"
-        case .headline: "The cream cardigan, over the slip dress"
-        case .body: "A fitted base keeps the shape intentional, and the cardigan is the layer you'll actually want once it drops after seven."
-        case .callout: "Bring the cardigan — cooler after 7."
-        case .caption: "Read from your photo. Likely, not confirmed."
-        case .eyebrow: "TODAY · 24 AUGUST"
+        case .display: "what are we getting dressed for?"
+        case .title: "here's the move"
+        case .headline: "the cream cardigan, over the slip dress"
+        case .body: "a fitted base keeps the shape intentional, and the cardigan is the layer you'll actually want once it drops after seven."
+        case .callout: "bring the cardigan — cooler after 7."
+        case .caption: "read from your photo. likely, not confirmed."
+        case .eyebrow: "today · 24 august"
         }
     }
 
@@ -211,7 +211,7 @@ public struct DesignSystemGallery: View {
 
     private var layoutSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
-            SectionHeader(title: "Space, radius, depth", note: "One small scale each. Depth is paper, not panels.")
+            SectionHeader(title: "space, radius, depth", note: "one small scale each. depth is paper, not panels.")
 
             VStack(alignment: .leading, spacing: LumiiSpace.xs) {
                 ForEach(spacingScale, id: \.0) { name, value in
@@ -221,7 +221,7 @@ public struct DesignSystemGallery: View {
                             .foregroundStyle(theme.textTertiary)
                             .frame(width: 64, alignment: .leading)
                         Rectangle()
-                            .fill(theme.accentColor)
+                            .fill(theme.accentFill)
                             .frame(width: value, height: 8)
                             .clipShape(Capsule())
                         Text("\(Int(value))")
@@ -283,10 +283,10 @@ public struct DesignSystemGallery: View {
 
     private func elevationUsage(_ elevation: LumiiElevation) -> String {
         switch elevation.id {
-        case "flat": "Flush with the page — separation by hairline"
-        case "resting": "A garment card laid on the page"
-        case "lifted": "Picked up: dragged, previewed, swapped"
-        default: "Quick strip, inspector, sheet"
+        case "flat": "flush with the page — separation by hairline"
+        case "resting": "a garment card laid on the page"
+        case "lifted": "picked up: dragged, previewed, swapped"
+        default: "quick strip, inspector, sheet"
         }
     }
 
@@ -295,14 +295,14 @@ public struct DesignSystemGallery: View {
     private var motionSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
             SectionHeader(
-                title: "Motion",
-                note: "Tap a token to see it. Nothing here delays a decision."
+                title: "motion",
+                note: "tap a token to see it. nothing here delays a decision."
             )
             PaperSurface(elevation: .flat, fill: .sunken, padding: LumiiSpace.md) {
                 VStack(alignment: .leading, spacing: LumiiSpace.sm) {
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous)
-                            .fill(theme.accentColor)
+                            .fill(theme.accentFill)
                             .frame(width: 56, height: 56)
                             .lumiiElevation(motionDemo == nil ? .resting : .lifted)
                             .offset(x: motionDemo == nil ? 0 : 120)
@@ -340,8 +340,8 @@ public struct DesignSystemGallery: View {
                 }
             }
             Text(reduceMotion
-                 ? "Reduce Motion is ON: springs and travel are replaced by a short cross-fade."
-                 : "Reduce Motion is off. With it on, every token above becomes a ≤0.2s cross-fade.")
+                 ? "reduce motion is on: springs and travel are replaced by a short cross-fade."
+                 : "reduce motion is off. with it on, every token above becomes a ≤0.2s cross-fade.")
                 .lumiiFont(.caption)
                 .foregroundStyle(reduceMotion ? theme.caution : theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -352,27 +352,27 @@ public struct DesignSystemGallery: View {
 
     private var componentSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
-            SectionHeader(title: "Components", note: "Built only from the tokens above.")
+            SectionHeader(title: "components", note: "built only from the tokens above.")
 
             VStack(spacing: LumiiSpace.xs) {
-                Button("Keep this look") {}
+                Button("keep this look") {}
                     .buttonStyle(.lumiiPrimary)
-                Button("Change a piece") {}
+                Button("change a piece") {}
                     .buttonStyle(.lumiiSecondary)
-                Button("Not available yet") {}
+                Button("not available yet") {}
                     .buttonStyle(.lumiiPrimary)
                     .disabled(true)
             }
 
             PaperSurface(elevation: .resting) {
                 VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-                    Text("PAPER SURFACE · RESTING")
+                    Text("paper surface · resting")
                         .lumiiFont(.eyebrow)
                         .foregroundStyle(theme.textTertiary)
                     Text("Cream cardigan")
                         .lumiiFont(.title)
                         .foregroundStyle(theme.textPrimary)
-                    Text("Wool blend, mid weight. Worn twice since washing.")
+                    Text("wool blend, mid weight. worn twice since washing.")
                         .lumiiFont(.callout)
                         .foregroundStyle(theme.textSecondary)
                     chipRow
@@ -383,10 +383,10 @@ public struct DesignSystemGallery: View {
 
     private var chipRow: some View {
         LumiiFlowLayout() {
-            LumiiChip("Clean", symbolName: "checkmark", tone: .success)
-            LumiiChip("Dry clean", symbolName: "exclamationmark", tone: .caution)
-            LumiiChip("Fabric unknown", symbolName: "circle.dotted", tone: .unknown)
-            LumiiChip("Selected", tone: .neutral, isSelected: isChipSelected) {
+            LumiiChip("clean", symbolName: "checkmark", tone: .success)
+            LumiiChip("dry clean", symbolName: "exclamationmark", tone: .caution)
+            LumiiChip("fabric unknown", symbolName: "circle.dotted", tone: .unknown)
+            LumiiChip("selected", tone: .neutral, isSelected: isChipSelected) {
                 isChipSelected.toggle()
             }
         }
@@ -398,55 +398,55 @@ public struct DesignSystemGallery: View {
     private var uncertaintySection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
             SectionHeader(
-                title: "Uncertainty",
-                note: "A claim, how sure Lumii is, and where it came from. Inferences are dotted — never set as fact."
+                title: "uncertainty",
+                note: "a claim, how sure lumii is, and where it came from. inferences are dotted — never set as fact."
             )
             PaperSurface {
                 VStack(alignment: .leading, spacing: LumiiSpace.md) {
                     UncertaintyLabel(
-                        label: "Your note",
-                        claim: "Linty, so casual only; less comfy after dinner.",
+                        label: "your note",
+                        claim: "linty, so casual only; less comfy after dinner.",
                         confidence: .stated,
                         source: .youTold
                     )
                     Divider().overlay(theme.separator)
                     UncertaintyLabel(
-                        label: "Fabric",
-                        claim: "Cotton jersey",
+                        label: "fabric",
+                        claim: "cotton jersey",
                         confidence: .likely,
                         source: .photoAnalysis
                     )
                     Divider().overlay(theme.separator)
                     UncertaintyLabel(
-                        label: "Warmth",
-                        claim: "Warm enough on its own down to about 15°",
+                        label: "warmth",
+                        claim: "warm enough on its own down to about 15°",
                         confidence: .possible,
                         source: .rule("from its weight and layer role")
                     )
                     Divider().overlay(theme.separator)
                     UncertaintyLabel(
-                        label: "Fit when sitting",
-                        claim: "Not known yet",
+                        label: "fit when sitting",
+                        claim: "not known yet",
                         confidence: .unknown,
-                        source: .nothingYet(needs: "tell Lumii after you wear it")
+                        source: .nothingYet(needs: "tell lumii after you wear it")
                     )
                 }
             }
             PaperSurface(elevation: .overlay, cornerRadius: LumiiRadius.xl) {
                 VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                    Text("INLINE · QUICK STRIP")
+                    Text("inline · quick strip")
                         .lumiiFont(.eyebrow)
                         .foregroundStyle(theme.textTertiary)
                     UncertaintyLabel(
-                        label: "Colour",
-                        claim: "Bone, not white",
+                        label: "colour",
+                        claim: "bone, not white",
                         confidence: .likely,
                         source: .photoAnalysis,
                         layout: .inline
                     )
                     UncertaintyLabel(
-                        label: "Bra",
-                        claim: "Not known yet",
+                        label: "bra",
+                        claim: "not known yet",
                         confidence: .unknown,
                         source: .nothingYet(needs: "the neckline hasn't been measured"),
                         layout: .inline
@@ -461,8 +461,8 @@ public struct DesignSystemGallery: View {
     private var auditSection: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.md) {
             SectionHeader(
-                title: "Contrast audit",
-                note: "Computed by ContrastAudit and asserted in DesignSystemContrastTests."
+                title: "contrast audit",
+                note: "computed by contrastaudit and asserted in designsystemcontrasttests."
             )
             let checks = ContrastAudit.allChecks
             let failures = ContrastAudit.failures
@@ -478,7 +478,7 @@ public struct DesignSystemGallery: View {
                             .lumiiFont(.headline)
                             .foregroundStyle(theme.textPrimary)
                     }
-                    Text("Light and dark, every ground, every accent, plus text on filled accents. Minimum for body text is 4.5:1.")
+                    Text("light and dark, every ground, every accent, plus text on filled accents. minimum for body text is 4.5:1.")
                         .lumiiFont(.caption)
                         .foregroundStyle(theme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -487,7 +487,7 @@ public struct DesignSystemGallery: View {
                     }
                 }
             }
-            Button(showsAllChecks ? "Hide the full audit" : "Show all \(checks.count) checks") {
+            Button(showsAllChecks ? "hide the full audit" : "show all \(checks.count) checks") {
                 withAnimation(LumiiMotion.standard.animation(reduceMotion: reduceMotion)) {
                     showsAllChecks.toggle()
                 }
@@ -509,7 +509,7 @@ public struct DesignSystemGallery: View {
             Rectangle()
                 .fill(theme.separator)
                 .frame(height: 1)
-            Text("Lumii design system · warm editorial · tokens only, no raw hex at call sites")
+            Text("lumii design system · warm editorial · tokens only, no raw hex at call sites")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
                 .padding(.top, LumiiSpace.xs)
@@ -534,7 +534,7 @@ private struct SectionHeader: View {
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Rectangle()
-                .fill(theme.accentColor)
+                .fill(theme.accentFill)
                 .frame(width: 40, height: 2)
                 .padding(.top, LumiiSpace.xxs)
         }
@@ -641,12 +641,12 @@ private struct AccentSwatch: View {
             VStack(alignment: .leading, spacing: LumiiSpace.xxs) {
                 ZStack {
                     RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous)
-                        .fill(accent.palette.accent.color)
+                        .fill(accent.palette.fill.color)
                         .frame(height: 44)
                     if isSelected {
                         Image(systemName: "checkmark")
                             .font(.headline.weight(.semibold))
-                            .foregroundStyle(accent.palette.onAccent.color)
+                            .foregroundStyle(accent.palette.onFill.color)
                     }
                 }
                 Text(accent.displayName)
@@ -655,7 +655,7 @@ private struct AccentSwatch: View {
                 Text(String(
                     format: "%.2f:1",
                     ContrastAudit.contrastRatio(
-                        accent.palette.accent.value(for: scheme),
+                        accent.palette.fill.value(for: scheme),
                         LumiiPalette.ground.value(for: scheme)
                     )
                 ))
@@ -701,10 +701,10 @@ private struct CheckRow: View {
     }
 }
 
-#Preview("Gallery — system") {
+#Preview("gallery — system") {
     DesignSystemGallery(controller: .ephemeral())
 }
 
-#Preview("Gallery — dark, plum") {
-    DesignSystemGallery(controller: .ephemeral(appearance: .dark, accent: .plum))
+#Preview("gallery — dark, lilac") {
+    DesignSystemGallery(controller: .ephemeral(appearance: .dark, accent: .lilac))
 }

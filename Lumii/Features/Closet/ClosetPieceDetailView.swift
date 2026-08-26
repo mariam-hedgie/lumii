@@ -17,6 +17,9 @@ struct ClosetPieceDetailView: View {
     let isSample: Bool
     let onSave: (ClosetItem) -> Void
     let onRemove: (UUID) -> Void
+    /// Wardrobe memory writes through immediately — see `memoryPanel`.
+    let onToggleFavourite: (UUID) -> Void
+    let onSetConfirmedSeasons: (Set<ConfirmedSeason>, UUID) -> Void
 
     @State private var draft: ClosetItem
     @State private var noteText: String
@@ -28,11 +31,15 @@ struct ClosetPieceDetailView: View {
         piece: ClosetItem,
         isSample: Bool,
         onSave: @escaping (ClosetItem) -> Void,
-        onRemove: @escaping (UUID) -> Void
+        onRemove: @escaping (UUID) -> Void,
+        onToggleFavourite: @escaping (UUID) -> Void,
+        onSetConfirmedSeasons: @escaping (Set<ConfirmedSeason>, UUID) -> Void
     ) {
         self.isSample = isSample
         self.onSave = onSave
         self.onRemove = onRemove
+        self.onToggleFavourite = onToggleFavourite
+        self.onSetConfirmedSeasons = onSetConfirmedSeasons
         _draft = State(initialValue: piece)
         _noteText = State(initialValue: piece.originalNote)
     }
@@ -56,11 +63,11 @@ struct ClosetPieceDetailView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(theme.ground)
-            .navigationTitle(draft.name.isEmpty ? "This piece" : draft.name)
+            .navigationTitle(draft.name.isEmpty ? "this piece" : draft.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button("close") { dismiss() }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
@@ -69,28 +76,28 @@ struct ClosetPieceDetailView: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                            .accessibilityLabel("More actions for this piece")
+                            .accessibilityLabel("more actions for this piece")
                     }
                 }
             }
             .safeAreaInset(edge: .bottom) { saveBar }
-            .alert("Can’t save this yet", isPresented: $isShowingValidation) {
-                Button("OK", role: .cancel) {}
+            .alert("can’t save this yet", isPresented: $isShowingValidation) {
+                Button("ok", role: .cancel) {}
             } message: {
                 Text(validationMessage ?? "")
             }
             .confirmationDialog(
-                "Remove “\(draft.name)” from your closet?",
+                "remove “\(draft.name)” from your closet?",
                 isPresented: $isConfirmingRemoval,
                 titleVisibility: .visible
             ) {
-                Button("Remove", role: .destructive) {
+                Button("remove", role: .destructive) {
                     onRemove(draft.id)
                     dismiss()
                 }
-                Button("Keep it", role: .cancel) {}
+                Button("keep it", role: .cancel) {}
             } message: {
-                Text("Lumii will stop suggesting it. Anything you wrote about it goes too.")
+                Text("lumii will stop suggesting it. anything you wrote about it goes too.")
             }
         }
     }
@@ -100,10 +107,10 @@ struct ClosetPieceDetailView: View {
     private var sampleNotice: some View {
         PaperSurface(elevation: .flat, fill: .sunken) {
             VStack(alignment: .leading, spacing: LumiiSpace.xxs) {
-                Text("A SAMPLE PIECE")
+                Text("a sample piece")
                     .lumiiFont(.eyebrow)
                     .foregroundStyle(theme.textTertiary)
-                Text("This is one of the fictional pieces Lumii ships with, not something you own. Editing it changes the sample, not your wardrobe.")
+                Text("this is one of the fictional pieces lumii ships with, not something you own. editing it changes the sample, not your wardrobe.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -116,7 +123,7 @@ struct ClosetPieceDetailView: View {
 
     private var nameField: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("WHAT YOU CALL IT")
+            Text("what you call it")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
             TextField("Name", text: $draft.name)
@@ -132,7 +139,7 @@ struct ClosetPieceDetailView: View {
                     RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous)
                         .strokeBorder(theme.separator, lineWidth: 1)
                 }
-                .accessibilityLabel("Piece name")
+                .accessibilityLabel("piece name")
         }
     }
 
@@ -140,7 +147,7 @@ struct ClosetPieceDetailView: View {
 
     private var availabilityPicker: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("RIGHT NOW IT IS")
+            Text("right now it is")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
 
@@ -157,12 +164,12 @@ struct ClosetPieceDetailView: View {
             }
 
             if let reason = draft.unavailabilityExplanation {
-                Text("Lumii will skip this today because \(reason).")
+                Text("lumii will skip this today because \(reason).")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Lumii can use this today.")
+                Text("lumii can use this today.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.success)
             }
@@ -171,35 +178,45 @@ struct ClosetPieceDetailView: View {
 
     // MARK: Warmth
 
+    /// Favourite and confirmed seasons commit the moment they are tapped.
+    ///
+    /// The rest of this screen is a draft the person edits and then saves,
+    /// because a half-typed name is not an answer. A tapped heart *is* the whole
+    /// answer, and it changes appearance immediately — so leaving it in the
+    /// draft meant the chip said "favourite" while Close threw the tap away.
+    /// A control that shows a state it did not save is lying about their data.
     private var memoryPanel: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-            Text("WARDROBE MEMORY")
+            Text("wardrobe memory")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
 
             LumiiChip(draft.isFavourite ? "favourite" : "add to favourites", symbolName: draft.isFavourite ? "heart.fill" : "heart") {
                 draft.isFavourite.toggle()
+                onToggleFavourite(draft.id)
             }
+            .accessibilityLabel(draft.isFavourite ? "remove from favourites" : "add to favourites")
 
-            Text(draft.wearCount == 0 ? "No wears recorded yet." : "Worn \(draft.wearCount) time\(draft.wearCount == 1 ? "" : "s").")
+            Text(draft.wearCount == 0 ? "no wears recorded yet." : "worn \(draft.wearCount) time\(draft.wearCount == 1 ? "" : "s").")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textSecondary)
 
-            Text("SEASONS YOU CONFIRM")
+            Text("seasons you confirm")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
             LumiiFlowLayout {
                 ForEach(ConfirmedSeason.allCases, id: \.self) { season in
-                    LumiiChip(season.displayName.lowercased(), tone: .neutral, isSelected: draft.confirmedSeasons.contains(season)) {
+                    LumiiChip(season.displayName, tone: .neutral, isSelected: draft.confirmedSeasons.contains(season)) {
                         if draft.confirmedSeasons.contains(season) {
                             draft.confirmedSeasons.remove(season)
                         } else {
                             draft.confirmedSeasons.insert(season)
                         }
+                        onSetConfirmedSeasons(draft.confirmedSeasons, draft.id)
                     }
                 }
             }
-            Text(draft.confirmedSeasons.isEmpty ? "No season is assumed." : "Only these user-confirmed seasons are used in browsing.")
+            Text(draft.confirmedSeasons.isEmpty ? "no season is assumed." : "only the seasons you confirmed here are used when you browse.")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textSecondary)
         }
@@ -207,7 +224,7 @@ struct ClosetPieceDetailView: View {
 
     private var warmthPanel: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("WARMTH")
+            Text("warmth")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
 
@@ -215,14 +232,14 @@ struct ClosetPieceDetailView: View {
                 UncertaintyLabel(
                     claim: warmth.value.plainDescription.closetSentenceCased,
                     confidence: warmth.reviewConfidence,
-                    source: warmth.reviewSource(needs: "you telling Lumii — a photo cannot show it"),
+                    source: warmth.reviewSource(needs: "you telling lumii — a photo cannot show it"),
                     layout: .inline
                 )
             } else {
                 UncertaintyLabel(
-                    claim: "Not known yet",
+                    claim: "not known yet",
                     confidence: .unknown,
-                    source: .nothingYet(needs: "you telling Lumii — a photo cannot show it"),
+                    source: .nothingYet(needs: "you telling lumii — a photo cannot show it"),
                     layout: .inline
                 )
             }
@@ -238,12 +255,12 @@ struct ClosetPieceDetailView: View {
                 ),
                 in: 0...5
             ) {
-                Text("Set how warm it is")
+                Text("set how warm it is")
                     .lumiiFont(.callout)
                     .foregroundStyle(theme.textPrimary)
             }
             .frame(minHeight: LumiiSpace.minimumTouchTarget)
-            .accessibilityLabel("Warmth")
+            .accessibilityLabel("warmth")
         }
     }
 
@@ -252,13 +269,13 @@ struct ClosetPieceDetailView: View {
     @ViewBuilder
     private var colourPanel: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-            Text("COLOUR")
+            Text("colour")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
 
             if draft.attributes.colors.isEmpty {
                 UncertaintyLabel(
-                    claim: "Not known yet",
+                    claim: "not known yet",
                     confidence: .unknown,
                     source: .nothingYet(needs: "a photo of this piece, or you naming the colour"),
                     layout: .inline
@@ -279,10 +296,10 @@ struct ClosetPieceDetailView: View {
                             if let pending = attribute.pendingProposal {
                                 pendingRow(pending, index: index)
                             } else if !attribute.isUserConfirmed {
-                                LumiiChip("Yes, that's the colour", symbolName: "checkmark", tone: .accent) {
+                                LumiiChip("yes, that's the colour", symbolName: "checkmark", tone: .accent) {
                                     draft.attributes.colors[index].confirmCurrentValue()
                                 }
-                                .accessibilityLabel("Confirm \(attribute.value.name) as the colour")
+                                .accessibilityLabel("confirm \(attribute.value.name) as the colour")
                             }
                         }
                     }
@@ -293,15 +310,15 @@ struct ClosetPieceDetailView: View {
 
     private func pendingRow(_ proposal: AttributeProposal<GarmentColor>, index: Int) -> some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("A later photo suggested “\(proposal.value.name)” instead. Your answer is untouched until you say so.")
+            Text("a later photo suggested “\(proposal.value.name)” instead. your answer is untouched until you say so.")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: LumiiSpace.xs) {
-                LumiiChip("Use “\(proposal.value.name)”", tone: .accent) {
+                LumiiChip("use “\(proposal.value.name)”", tone: .accent) {
                     draft.attributes.colors[index].acceptPendingProposal()
                 }
-                LumiiChip("Keep mine", tone: .neutral) {
+                LumiiChip("keep mine", tone: .neutral) {
                     draft.attributes.colors[index].rejectPendingProposal()
                 }
             }
@@ -323,11 +340,11 @@ struct ClosetPieceDetailView: View {
 
     private var notePanel: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("YOUR NOTE")
+            Text("your note")
                 .lumiiFont(.eyebrow)
                 .foregroundStyle(theme.textTertiary)
 
-            TextField("Anything real about this piece?", text: $noteText, axis: .vertical)
+            TextField("anything real about this piece?", text: $noteText, axis: .vertical)
                 .lumiiFont(.body)
                 .foregroundStyle(theme.textPrimary)
                 .lineLimit(3...6)
@@ -340,9 +357,9 @@ struct ClosetPieceDetailView: View {
                     RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous)
                         .strokeBorder(theme.separator, lineWidth: 1)
                 }
-                .accessibilityLabel("Your note")
+                .accessibilityLabel("your note")
 
-            Text("Only you can change this. Nothing Lumii reads from a photo is ever written into it.")
+            Text("only you can change this. nothing lumii reads from a photo is ever written into it.")
                 .lumiiFont(.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -354,16 +371,16 @@ struct ClosetPieceDetailView: View {
     private var unknownsPanel: some View {
         PaperSurface(elevation: .flat, fill: .sunken) {
             VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                Text("STILL UNKNOWN")
+                Text("still unknown")
                     .lumiiFont(.eyebrow)
                     .foregroundStyle(theme.textTertiary)
                 if draft.attributes.attributesAwaitingConfirmation.isEmpty {
-                    Text("Everything Lumii holds about this piece came from you.")
+                    Text("everything lumii holds about this piece came from you.")
                         .lumiiFont(.caption)
                         .foregroundStyle(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("Lumii has a reading for these but you have not confirmed them. It will keep treating them as guesses.")
+                    Text("lumii has a reading for these but you have not confirmed them. it will keep treating them as guesses.")
                         .lumiiFont(.caption)
                         .foregroundStyle(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -381,7 +398,7 @@ struct ClosetPieceDetailView: View {
     // MARK: Save
 
     private var saveBar: some View {
-        Button("Save changes") { save() }
+        Button("save changes") { save() }
             .buttonStyle(.lumiiPrimary)
             .padding(.horizontal, LumiiSpace.screenMargin)
             .padding(.vertical, LumiiSpace.sm)
@@ -391,7 +408,7 @@ struct ClosetPieceDetailView: View {
     private func save() {
         let trimmedName = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            validationMessage = "A piece needs a name you would actually use, so Lumii can talk about it."
+            validationMessage = "a piece needs a name you would actually use, so lumii can talk about it."
             isShowingValidation = true
             return
         }

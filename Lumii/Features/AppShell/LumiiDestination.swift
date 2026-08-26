@@ -45,13 +45,13 @@ public enum LumiiDestination: String, Sendable, Hashable, CaseIterable, Identifi
     /// menu so the labels do not have to carry all the meaning alone.
     public var subtitle: String {
         switch self {
-        case .menu: "Go somewhere else"
-        case .today: "Get dressed for what is actually happening"
-        case .closet: "Everything Lumii can dress you from"
-        case .lookbook: "References and looks you saved"
-        case .search: "Find a piece, in your own words"
-        case .memory: "Saved looks and reflections you record"
-        case .settings: "Appearance, your style system, your data"
+        case .menu: "go somewhere else"
+        case .today: "get dressed for what is actually happening"
+        case .closet: "everything lumii can dress you from"
+        case .lookbook: "references and looks you saved"
+        case .search: "find a piece, in your own words"
+        case .memory: "the looks you kept, and what happened"
+        case .settings: "appearance, your style system, your data"
         }
     }
 

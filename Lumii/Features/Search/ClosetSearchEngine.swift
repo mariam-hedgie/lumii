@@ -79,11 +79,11 @@ public struct ClosetSearchResults: Sendable, Equatable {
 
     /// One honest line above the results.
     public var summary: String {
-        if searchedCount == 0 { return "There is nothing in your closet to search yet." }
-        if totalMatches == 0 && undecided.isEmpty { return "Nothing in your closet matches all of that." }
+        if searchedCount == 0 { return "there is nothing in your closet to search yet." }
+        if totalMatches == 0 && undecided.isEmpty { return "nothing in your closet matches all of that." }
         var parts: [String] = []
         if wearableNow.isEmpty {
-            parts.append("Nothing that matches can be worn today")
+            parts.append("nothing that matches can be worn today")
         } else {
             parts.append("\(wearableNow.count) \(wearableNow.count == 1 ? "piece" : "pieces") you could wear today")
         }
@@ -91,7 +91,7 @@ public struct ClosetSearchResults: Sendable, Equatable {
             parts.append("\(notWearableNow.count) more that \(notWearableNow.count == 1 ? "matches" : "match") but \(notWearableNow.count == 1 ? "is" : "are") not available")
         }
         if !undecided.isEmpty {
-            parts.append("\(undecided.count) Lumii could not judge")
+            parts.append("\(undecided.count) lumii could not judge")
         }
         return parts.joined(separator: ", ") + "."
     }
@@ -124,7 +124,7 @@ public struct ClosetSearchEngine: Sendable {
         switch value {
         case .category(let category):
             return item.category == category
-                ? .matches("filed under \(category.displayName.lowercased())")
+                ? .matches("filed under \(category.displayName)")
                 : .doesNotMatch
 
         case .role(let role):
@@ -134,7 +134,7 @@ public struct ClosetSearchEngine: Sendable {
 
         case .availability(let availability):
             return item.availability == availability
-                ? .matches("marked \(availability.displayName.lowercased())")
+                ? .matches("marked \(availability.displayName)")
                 : .doesNotMatch
 
         case .wearableToday:
@@ -145,13 +145,13 @@ public struct ClosetSearchEngine: Sendable {
         case .warmth(let need):
             guard let band = SearchFacetValue.warmthBand(for: need) else { return .doesNotMatch }
             guard let warmth = item.attributes.warmth else {
-                return .cannotTell(question: "Lumii has no warmth recorded for \(item.name).")
+                return .cannotTell(question: "lumii has no warmth recorded for \(item.name).")
             }
             let level = warmth.value.rawValue
             guard band.contains(level) else { return .doesNotMatch }
             return warmth.isUserConfirmed
                 ? .matches("warmth \(level), which you set")
-                : .matches("warmth \(level), Lumii's read")
+                : .matches("warmth \(level), lumii's read")
 
         case .colour(let term):
             if let named = recordedColourName(of: item, matching: term) {
@@ -166,7 +166,7 @@ public struct ClosetSearchEngine: Sendable {
             if ClosetSearchLexicon.mentionsAColour(item.name) || ClosetSearchLexicon.mentionsAColour(item.originalNote) {
                 return .doesNotMatch
             }
-            return .cannotTell(question: "Lumii has no colour recorded for \(item.name).")
+            return .cannotTell(question: "lumii has no colour recorded for \(item.name).")
 
         case .nameContains(let word):
             return wordsOf(item).contains(where: { $0 == word.lowercased() || $0.hasPrefix(word.lowercased()) })
@@ -318,7 +318,7 @@ public struct ClosetSearchEngine: Sendable {
         undecided: [UndecidedMatch]
     ) -> [SearchWidening] {
         guard !closet.isEmpty else {
-            return [SearchWidening(sentence: "Add a piece, or start from the sample closet in Settings, and Search has something to look through.")]
+            return [SearchWidening(sentence: "add a piece, or start from the sample closet in settings, and search has something to look through.")]
         }
         // A healthy result needs no advice.
         guard wearable == 0 || matched < 3 else { return [] }
@@ -333,25 +333,25 @@ public struct ClosetSearchEngine: Sendable {
             suggestions.append(
                 SearchWidening(
                     facetID: facet.id,
-                    sentence: "Remove \u{201C}\(facet.displayName)\u{201D} and \(total) \(total == 1 ? "piece matches" : "pieces match") the rest."
+                    sentence: "remove \u{201C}\(facet.displayName)\u{201D} and \(total) \(total == 1 ? "piece matches" : "pieces match") the rest."
                 )
             )
         }
 
         if wearable == 0 && matched > 0 {
             suggestions.append(
-                SearchWidening(sentence: "Everything that matches is unavailable right now. Updating what is clean would bring \(matched) back.")
+                SearchWidening(sentence: "everything that matches is unavailable right now. updating what is clean would bring \(matched) back.")
             )
         }
 
         if !undecided.isEmpty {
             suggestions.append(
-                SearchWidening(sentence: "\(undecided.count) \(undecided.count == 1 ? "piece is" : "pieces are") missing something Lumii needs to judge \u{2014} filling that in would settle \(undecided.count == 1 ? "it" : "them").")
+                SearchWidening(sentence: "\(undecided.count) \(undecided.count == 1 ? "piece is" : "pieces are") missing something lumii needs to judge \u{2014} filling that in would settle \(undecided.count == 1 ? "it" : "them").")
             )
         }
 
         if suggestions.isEmpty && matched == 0 && !facets.isEmpty {
-            suggestions.append(SearchWidening(sentence: "Nothing here matches any part of that. Try a colour, a category, or the name you gave a piece."))
+            suggestions.append(SearchWidening(sentence: "nothing here matches any part of that. try a colour, a category, or the name you gave a piece."))
         }
 
         // Hick's Law: three routes out, not a list of every possible edit.

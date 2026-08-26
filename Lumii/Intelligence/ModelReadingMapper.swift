@@ -231,7 +231,7 @@ enum ModelReadingMapper {
                             quotedPhrase: $0,
                             rationale: profile?.rationale ?? "you said this is what you're doing"
                         )
-                    } ?? .structural("Lumii read this as something you're doing")
+                    } ?? .structural("lumii read this as something you're doing")
                 )
             }
     }
@@ -263,7 +263,7 @@ enum ModelReadingMapper {
             }
             return ConstraintAmbiguity(
                 phrase: phrase,
-                question: "What did you mean by \u{201C}\(phrase)\u{201D}?",
+                question: "what did you mean by \u{201C}\(phrase)\u{201D}?",
                 candidates: []
             )
         }

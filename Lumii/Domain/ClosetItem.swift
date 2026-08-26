@@ -5,7 +5,9 @@ import Foundation
 public enum ConfirmedSeason: String, Sendable, CaseIterable, Codable, Hashable {
     case spring, summer, autumn, winter
 
-    public var displayName: String { rawValue.capitalized }
+    /// Lumii's interface language is lowercase, so a season names itself the way
+    /// it is written on screen rather than being capitalised at the call site.
+    public var displayName: String { rawValue }
 }
 
 /// The measurable properties of a garment, each one carrying where it came from.
@@ -264,6 +266,21 @@ public struct ClosetItem: Identifiable, Sendable, Codable, Equatable, Hashable {
         wearCount += 1
         if lastWornAt == nil || date > lastWornAt! {
             lastWornAt = date
+        }
+    }
+
+    /// Reverses one wear the person is now taking back — they corrected their
+    /// own reflection from "worn" to "not worn".
+    ///
+    /// Lumii keeps a count and a most-recent date, not a list of every wear, so
+    /// once a wear is withdrawn there is no honest date left to show for it.
+    /// `lastWornAt` becomes nil rather than silently reverting to a date Lumii
+    /// cannot actually derive. Unknown is the truthful answer here.
+    public mutating func withdrawWear(recordedAt date: Date) {
+        guard wearCount > 0 else { return }
+        wearCount -= 1
+        if wearCount == 0 || lastWornAt == date {
+            lastWornAt = nil
         }
     }
 

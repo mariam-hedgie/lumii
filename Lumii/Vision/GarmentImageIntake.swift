@@ -23,19 +23,19 @@ public enum GarmentImageError: Error, Equatable, Sendable {
     public var userFacingMessage: String {
         switch self {
         case .noData:
-            "That file was empty. Try picking the photo again."
+            "that file was empty. try picking the photo again."
         case .unreadableFile:
-            "Lumii could not read that file as a photo."
+            "lumii could not read that file as a photo."
         case .unsupportedType(let type):
-            "Lumii reads JPEG, PNG and HEIC photos. That one is \(type)."
+            "lumii reads jpeg, png and heic photos. that one is \(type)."
         case .tooManyBytes(_, let limit):
-            "That photo is larger than \(limit / (1024 * 1024))MB. A photo straight from the camera is usually well under that."
+            "that photo is larger than \(limit / (1024 * 1024))mb. a photo straight from the camera is usually well under that."
         case .tooManyPixels:
-            "That photo has more pixels than Lumii will open. A normal camera photo is fine."
+            "that photo has more pixels than lumii will open. a normal camera photo is fine."
         case .tooSmall(let width, let height, let minimumEdge):
-            "That photo is only \(width)x\(height). Lumii needs at least \(minimumEdge) pixels on each side to read colour."
+            "that photo is only \(width)x\(height). lumii needs at least \(minimumEdge) pixels on each side to read colour."
         case .decodeFailed:
-            "That photo could not be opened. It may be damaged."
+            "that photo could not be opened. it may be damaged."
         }
     }
 }

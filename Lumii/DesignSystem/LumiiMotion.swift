@@ -38,21 +38,21 @@ public enum LumiiMotion: String, Sendable, Hashable, CaseIterable, Identifiable 
 
     public var displayName: String {
         switch self {
-        case .immediate: "Immediate"
-        case .quick: "Quick"
-        case .standard: "Standard"
-        case .settle: "Settle"
-        case .reveal: "Reveal"
+        case .immediate: "immediate"
+        case .quick: "quick"
+        case .standard: "standard"
+        case .settle: "settle"
+        case .reveal: "reveal"
         }
     }
 
     public var usage: String {
         switch self {
-        case .immediate: "Press feedback, toggles"
-        case .quick: "Selection, in-place value changes"
-        case .standard: "Panels, content swaps"
-        case .settle: "A garment landing on the look"
-        case .reveal: "Recognition moments only"
+        case .immediate: "press feedback, toggles"
+        case .quick: "selection, in-place value changes"
+        case .standard: "panels, content swaps"
+        case .settle: "a garment landing on the look"
+        case .reveal: "recognition moments only"
         }
     }
 

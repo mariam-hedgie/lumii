@@ -31,12 +31,12 @@ struct TodayActionDock: View {
 
     private var lookActions: some View {
         HStack(spacing: LumiiSpace.xs) {
-            Button("Change a piece", action: onChangeAPiece)
+            Button("change a piece", action: onChangeAPiece)
                 .buttonStyle(.lumiiSecondary)
                 .disabled(session.mostChangeableLayerID == nil)
                 .frame(maxWidth: .infinity)
 
-            Button("Keep this", action: onKeep)
+            Button("keep this", action: onKeep)
                 .buttonStyle(.lumiiPrimary)
                 .frame(maxWidth: .infinity)
         }
@@ -63,10 +63,10 @@ struct TodayActionDock: View {
                 factLabel(for: piece)
 
                 HStack(spacing: LumiiSpace.xs) {
-                    Button("Close") { session.dismissInspector() }
+                    Button("close") { session.dismissInspector() }
                         .buttonStyle(.lumiiSecondary)
 
-                    Button("Swap") { session.openSwapTray(forLayerID: piece.layerID) }
+                    Button("swap") { session.openSwapTray(forLayerID: piece.layerID) }
                         .buttonStyle(.lumiiPrimary)
                         .disabled(!piece.canSwap)
                 }
@@ -92,9 +92,9 @@ struct TodayActionDock: View {
             }
         } else {
             UncertaintyLabel(
-                claim: "Nothing about tonight changes how this piece behaves.",
+                claim: "nothing about tonight changes how this piece behaves.",
                 confidence: .unknown,
-                source: .nothingYet(needs: "a fit note would give Lumii something to say"),
+                source: .nothingYet(needs: "a fit note would give lumii something to say"),
                 layout: .inline
             )
         }
@@ -118,7 +118,7 @@ struct TodayActionDock: View {
             VStack(alignment: .leading, spacing: LumiiSpace.sm) {
                 if let preview = session.preview, preview.layerID == piece.layerID {
                     VStack(alignment: .leading, spacing: LumiiSpace.hair) {
-                        Text("Preview: \(preview.incoming.name)")
+                        Text("preview: \(preview.incoming.name)")
                             .lumiiFont(.headline)
                             .foregroundStyle(theme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -129,10 +129,10 @@ struct TodayActionDock: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: LumiiSpace.hair) {
-                        Text("Change \(piece.label)")
+                        Text("change \(piece.label)")
                             .lumiiFont(.headline)
                             .foregroundStyle(theme.textPrimary)
-                        Text("A few that work here. Tap one to see it on.")
+                        Text("a few that work here. tap one to see it on.")
                             .lumiiFont(.caption)
                             .foregroundStyle(theme.textSecondary)
                     }
@@ -142,7 +142,7 @@ struct TodayActionDock: View {
                 if session.preview?.layerID != piece.layerID {
                     let options = Array(session.swapOptions(forLayerID: piece.layerID).prefix(3))
                     if options.isEmpty {
-                        Text("Nothing else in your closet does this job today.")
+                        Text("nothing else in your closet does this job today.")
                             .lumiiFont(.callout)
                             .foregroundStyle(theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -174,7 +174,7 @@ struct TodayActionDock: View {
                 Spacer(minLength: LumiiSpace.xs)
                 Image(systemName: "arrow.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(theme.accentColor)
+                    .foregroundStyle(theme.accentInk)
             }
             .frame(minHeight: LumiiSpace.minimumTouchTarget)
             .padding(.horizontal, LumiiSpace.sm)
@@ -192,22 +192,22 @@ struct TodayActionDock: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(option.item.name), \(option.reason)")
-        .accessibilityHint("Previews this piece on the look")
+        .accessibilityHint("previews this piece on the look")
     }
 
     @ViewBuilder
     private func trayActions(for piece: TodaySession.WornPiece) -> some View {
         if session.preview?.layerID == piece.layerID {
             HStack(spacing: LumiiSpace.xs) {
-                Button("Undo preview") { session.undoPreview() }
+                Button("undo preview") { session.undoPreview() }
                     .buttonStyle(.lumiiSecondary)
 
-                Button("Keep the change") { session.keepPreview() }
+                Button("keep the change") { session.keepPreview() }
                     .buttonStyle(.lumiiPrimary)
             }
         } else {
             HStack(spacing: LumiiSpace.xs) {
-                Button("Back to the look") { session.dismissInspector() }
+                Button("back to the look") { session.dismissInspector() }
                     .buttonStyle(.lumiiSecondary)
             }
         }

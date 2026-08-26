@@ -76,10 +76,10 @@ public final class ReferencePasteSession {
     /// One honest line about the state of the paste, for the preview header.
     public var statusLine: String {
         switch phase {
-        case .idle: "Nothing copied yet."
-        case .previewing: result?.summary ?? "Nothing copied yet."
-        case .kept: "Kept. This is your look now."
-        case .undone: "Undone. Your look is exactly as it was."
+        case .idle: "nothing copied yet."
+        case .previewing: result?.summary ?? "nothing copied yet."
+        case .kept: "kept. this is your look now."
+        case .undone: "undone. your look is exactly as it was."
         }
     }
 

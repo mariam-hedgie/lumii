@@ -102,7 +102,7 @@ extension StyleRecommendationEngine {
             return [
                 .undetermined(
                     .warmth,
-                    detail: "Lumii does not know how warm \(item.name) is.",
+                    detail: "lumii does not know how warm \(item.name) is.",
                     because: "no warmth is recorded for \(item.name)"
                 )
             ]
@@ -153,7 +153,7 @@ extension StyleRecommendationEngine {
             return [
                 .undetermined(
                     .occasion,
-                    detail: "Lumii does not know how formal \(item.name) is.",
+                    detail: "lumii does not know how formal \(item.name) is.",
                     because: "no formality is recorded for \(item.name)"
                 )
             ]
@@ -239,7 +239,7 @@ extension StyleRecommendationEngine {
         guard let stretch = item.attributes.stretch else {
             return .undetermined(
                 kind,
-                detail: "Lumii does not know how much \(item.name) gives.",
+                detail: "lumii does not know how much \(item.name) gives.",
                 because: "no stretch is recorded for \(item.name)"
             )
         }
@@ -268,7 +268,7 @@ extension StyleRecommendationEngine {
         guard let construction = item.attributes.footConstruction else {
             return .undetermined(
                 kind,
-                detail: "Lumii does not know how \(item.name) is built.",
+                detail: "lumii does not know how \(item.name) is built.",
                 because: "no shoe construction is recorded for \(item.name)"
             )
         }
@@ -347,7 +347,7 @@ extension StyleRecommendationEngine {
         guard let fabric = item.attributes.fabric, let fiber = fabric.value.primaryFiber?.lowercased() else {
             return .undetermined(
                 kind,
-                detail: "Lumii does not know what \(item.name) is made of.",
+                detail: "lumii does not know what \(item.name) is made of.",
                 because: "no fabric is recorded for \(item.name)"
             )
         }
@@ -360,8 +360,8 @@ extension StyleRecommendationEngine {
         }
         return .undetermined(
             kind,
-            detail: "Lumii cannot say how \(fiber) feels to you.",
-            because: "\(fiber) is not one of the fibres Lumii has a rule for"
+            detail: "lumii cannot say how \(fiber) feels to you.",
+            because: "\(fiber) is not one of the fibres lumii has a rule for"
         )
     }
 
@@ -369,7 +369,7 @@ extension StyleRecommendationEngine {
         guard let fabric = item.attributes.fabric, let fiber = fabric.value.primaryFiber?.lowercased() else {
             return .undetermined(
                 kind,
-                detail: "Lumii does not know what \(item.name) is made of.",
+                detail: "lumii does not know what \(item.name) is made of.",
                 because: "no fabric is recorded for \(item.name)"
             )
         }
@@ -382,8 +382,8 @@ extension StyleRecommendationEngine {
         }
         return .undetermined(
             kind,
-            detail: "Lumii cannot say how \(fiber) breathes.",
-            because: "\(fiber) is not one of the fibres Lumii has a rule for"
+            detail: "lumii cannot say how \(fiber) breathes.",
+            because: "\(fiber) is not one of the fibres lumii has a rule for"
         )
     }
 
@@ -441,7 +441,7 @@ extension StyleRecommendationEngine {
         guard let warmth = item.attributes.warmth else {
             return .undetermined(
                 .bodyState,
-                detail: "Lumii does not know how warm \(item.name) is.",
+                detail: "lumii does not know how warm \(item.name) is.",
                 because: "no warmth is recorded for \(item.name)"
             )
         }
@@ -457,7 +457,7 @@ extension StyleRecommendationEngine {
         guard let stretch = item.attributes.stretch else {
             return .undetermined(
                 .bodyState,
-                detail: "Lumii does not know how \(item.name) holds.",
+                detail: "lumii does not know how \(item.name) holds.",
                 because: "no stretch is recorded for \(item.name)"
             )
         }
@@ -496,7 +496,7 @@ extension StyleRecommendationEngine {
                 factors.append(
                     .undetermined(
                         .coverage,
-                        detail: "Lumii does not know how opaque \(item.name) is.",
+                        detail: "lumii does not know how opaque \(item.name) is.",
                         because: "no opacity is recorded for \(item.name)"
                     )
                 )
@@ -507,7 +507,7 @@ extension StyleRecommendationEngine {
                         .coverage,
                         weights.coverage * 0.5,
                         evidence: neckline.evidence("\(item.name) has a \(neckline.value.displayName)"),
-                        detail: "The \(neckline.value.displayName) on \(item.name) shows more than you asked for."
+                        detail: "the \(neckline.value.displayName) on \(item.name) shows more than you asked for."
                     )
                 )
             }
@@ -751,7 +751,7 @@ extension StyleRecommendationEngine {
                     .opposes(
                         .learnedFeedback,
                         weights.learnedFeedback * 0.5,
-                        evidence: .userConfirmed("you told Lumii \(item.name) ran warm"),
+                        evidence: .userConfirmed("you told lumii \(item.name) ran warm"),
                         detail: "\(item.name) ran warm on you last time."
                     )
                 )
@@ -761,7 +761,7 @@ extension StyleRecommendationEngine {
                     .opposes(
                         .learnedFeedback,
                         weights.learnedFeedback * 0.5,
-                        evidence: .userConfirmed("you told Lumii \(item.name) ran cold"),
+                        evidence: .userConfirmed("you told lumii \(item.name) ran cold"),
                         detail: "\(item.name) ran cold on you last time."
                     )
                 )
@@ -791,7 +791,7 @@ extension StyleRecommendationEngine {
                 factors.append(
                     .undetermined(
                         .warmth,
-                        detail: "Lumii cannot judge how warm this look is overall.",
+                        detail: "lumii cannot judge how warm this look is overall.",
                         because: "none of these pieces has a recorded warmth"
                     )
                 )
@@ -809,7 +809,7 @@ extension StyleRecommendationEngine {
                             .coherence,
                             weights.coherence,
                             evidence: evidence,
-                            detail: "Together these come to about the right warmth for \(need.value.rawValue) weather."
+                            detail: "together these come to about the right warmth for \(need.value.rawValue) weather."
                         )
                     )
                 } else {
@@ -820,8 +820,8 @@ extension StyleRecommendationEngine {
                             weights.coherence * min(1, Double(distance) / 4),
                             evidence: evidence,
                             detail: total < band.lowerBound
-                                ? "Together these come up short for \(need.value.rawValue) weather."
-                                : "Together these are more than \(need.value.rawValue) weather needs."
+                                ? "together these come up short for \(need.value.rawValue) weather."
+                                : "together these are more than \(need.value.rawValue) weather needs."
                         )
                     )
                 }
@@ -841,8 +841,8 @@ extension StyleRecommendationEngine {
 
             factors.append(
                 spread <= 1
-                    ? .supports(.coherence, weights.coherence * 0.5, evidence: evidence, detail: "The pieces read at the same level of dress.")
-                    : .opposes(.coherence, weights.coherence * min(1, Double(spread - 1) / 3), evidence: evidence, detail: "The pieces pull in different directions on how dressed-up they read.")
+                    ? .supports(.coherence, weights.coherence * 0.5, evidence: evidence, detail: "the pieces read at the same level of dress.")
+                    : .opposes(.coherence, weights.coherence * min(1, Double(spread - 1) / 3), evidence: evidence, detail: "the pieces pull in different directions on how dressed-up they read.")
             )
         }
 
@@ -851,7 +851,7 @@ extension StyleRecommendationEngine {
             factors.append(
                 .undetermined(
                     .occasion,
-                    detail: "Lumii does not know how dressed \(occasion.value) expects you to be.",
+                    detail: "lumii does not know how dressed \(occasion.value) expects you to be.",
                     because: "no occasion mode with an expected formality matches \(occasion.value)"
                 )
             )
@@ -881,12 +881,12 @@ extension StyleRecommendationEngine {
         let request: String
         if let first = ownedButAway.first, let reason = first.unavailabilityExplanation {
             request = isBlocking
-                ? "This look needs \(slot.label). Your \(first.name) would do it, but \(reason)."
-                : "You could add \(slot.label). Your \(first.name) would do it, but \(reason)."
+                ? "this look needs \(slot.label). your \(first.name) would do it, but \(reason)."
+                : "you could add \(slot.label). your \(first.name) would do it, but \(reason)."
         } else if isBlocking {
-            request = "Lumii cannot finish this look without \(slot.label). Add \(roleNames) next and it can."
+            request = "lumii cannot finish this look without \(slot.label). add \(roleNames) next and it can."
         } else {
-            request = "You could add \(slot.label) — Lumii has nothing that plays that part today."
+            request = "you could add \(slot.label) — lumii has nothing that plays that part today."
         }
 
         return WardrobeGap(

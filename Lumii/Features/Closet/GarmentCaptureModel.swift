@@ -28,8 +28,8 @@ public struct CaptureMission: Sendable, Equatable {
 
     /// The headline on the capture card.
     public var headline: String {
-        guard let neededCategory else { return "One piece at a time." }
-        return "Add a \(neededCategory.displayName.lowercased()) and Lumii can finish this."
+        guard let neededCategory else { return "one piece at a time." }
+        return "add a \(neededCategory.displayName) and lumii can finish this."
     }
 
     /// Why this particular piece, in plain language. Nil when there is no
@@ -38,14 +38,14 @@ public struct CaptureMission: Sendable, Equatable {
         let quoted = requestWording.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !quoted.isEmpty else { return nil }
         guard let neededCategory else {
-            return "You asked for: “\(quoted)”."
+            return "you asked for: “\(quoted)”."
         }
-        return "You asked for: “\(quoted)”. A \(neededCategory.displayName.lowercased()) is the piece Lumii is missing."
+        return "you asked for: “\(quoted)”. a \(neededCategory.displayName) is the piece lumii is missing."
     }
 
     /// The one line that keeps this from becoming an inventory task.
     public var scopeNote: String {
-        "Just this one piece. Lumii does not need your whole wardrobe to be useful."
+        "just this one piece. lumii does not need your whole wardrobe to be useful."
     }
 }
 
@@ -160,7 +160,7 @@ public final class GarmentCaptureModel {
         } catch {
             photo = nil
             analysis = nil
-            photoState = .refused("Lumii could not open that photo.")
+            photoState = .refused("lumii could not open that photo.")
             return
         }
         await read(decoded)
@@ -238,12 +238,12 @@ public final class GarmentCaptureModel {
     /// the proposals so a weak reading is never presented as a strong one.
     public var qualitySentence: String? {
         guard let quality = analysis?.quality else { return nil }
-        let observed = "This photo is \(quality.sharpness.plainDescription) and \(quality.exposure.plainDescription)."
+        let observed = "this photo is \(quality.sharpness.plainDescription) and \(quality.exposure.plainDescription)."
         switch quality.confidenceCeiling {
-        case .high: return observed + " Lumii can read it well."
-        case .medium: return observed + " Lumii will keep what it reads to a fair guess."
-        case .low: return observed + " Lumii will keep what it reads to a rough guess."
-        case .unknown, .certain: return observed + " Lumii will not guess from it."
+        case .high: return observed + " lumii can read it well."
+        case .medium: return observed + " lumii will keep what it reads to a fair guess."
+        case .low: return observed + " lumii will keep what it reads to a rough guess."
+        case .unknown, .certain: return observed + " lumii will not guess from it."
         }
     }
 
@@ -338,7 +338,7 @@ public final class GarmentCaptureModel {
     /// The things a photograph cannot settle, named so the card can say so
     /// rather than leaving a blank the user reads as a bug.
     public var notVisibleInAPhoto: [String] {
-        ["Fabric", "Stretch", "Warmth", "Weight", "How it fits"]
+        ["fabric", "stretch", "warmth", "weight", "how it fits"]
     }
 
     // MARK: - Finishing
@@ -353,10 +353,10 @@ public final class GarmentCaptureModel {
             validationMessage = nil
             return item
         } catch ClosetItemDraftError.missingName {
-            fail(with: "Give this piece a name first — something you would actually call it, like “black silk cami”.")
+            fail(with: "give this piece a name first — something you would actually call it, like “black silk cami”.")
             return nil
         } catch {
-            fail(with: "Lumii could not add that piece. Nothing has been lost — try again.")
+            fail(with: "lumii could not add that piece. nothing has been lost — try again.")
             return nil
         }
     }

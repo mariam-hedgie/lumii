@@ -11,12 +11,12 @@ public enum ReferenceSourceType: String, Sendable, CaseIterable, Codable, Hashab
 
     public var displayName: String {
         switch self {
-        case .userPhoto: "Your photo"
-        case .screenshot: "Screenshot"
-        case .savedOutfit: "A saved outfit"
-        case .product: "A product"
-        case .sampleFixture: "Sample"
-        case .textDescription: "Something you described"
+        case .userPhoto: "your photo"
+        case .screenshot: "screenshot"
+        case .savedOutfit: "a saved outfit"
+        case .product: "a product"
+        case .sampleFixture: "sample"
+        case .textDescription: "something you described"
         }
     }
 }

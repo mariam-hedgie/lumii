@@ -38,19 +38,19 @@ public struct LookbookView: View {
 
     public var body: some View {
         List {
-            Section("New lookbook") {
-                TextField("e.g. Internship fits", text: $composer.newLookbookName)
-                Button("Create lookbook") { _ = composer.createLookbook(in: app) }
+            Section("new lookbook") {
+                TextField("e.g. internship fits", text: $composer.newLookbookName)
+                Button("create lookbook") { _ = composer.createLookbook(in: app) }
             }
-            Section("Save an idea") {
-                Picker("File in", selection: $composer.selectedLookbookID) {
-                    Text("Unfiled").tag(UUID?.none)
+            Section("save an idea") {
+                Picker("file in", selection: $composer.selectedLookbookID) {
+                    Text("unfiled").tag(UUID?.none)
                     ForEach(composer.workspace.lookbooks) { Text($0.name).tag(Optional($0.id)) }
                 }
-                TextField("Describe the formula in your words", text: $composer.referenceText, axis: .vertical)
-                Button("Save reference") { _ = composer.saveTextReference(in: app) }
+                TextField("describe the formula in your words", text: $composer.referenceText, axis: .vertical)
+                Button("save reference") { _ = composer.saveTextReference(in: app) }
             }
-            Section("Your lookbooks") {
+            Section("your lookbooks") {
                 ForEach(composer.workspace.lookbooks) { book in
                     VStack(alignment: .leading) {
                         Text(book.name)
@@ -59,7 +59,7 @@ public struct LookbookView: View {
                     }
                 }
             }
-            Section("References") {
+            Section("references") {
                 ForEach(composer.workspace.references) { reference in
                     VStack(alignment: .leading) {
                         Text(reference.note.originalText)
@@ -69,7 +69,7 @@ public struct LookbookView: View {
                 }
             }
         }
-        .navigationTitle("Lookbooks")
+        .navigationTitle("lookbooks")
         .task { composer.workspace.loadIfNeeded(mergingFrom: app) }
     }
 }

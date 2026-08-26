@@ -18,14 +18,14 @@ public struct LumiiPrimaryButtonStyle: ButtonStyle {
         var body: some View {
             configuration.label
                 .lumiiFont(.headline)
-                .foregroundStyle(theme.onAccent)
+                .foregroundStyle(theme.onAccentFill)
                 .padding(.horizontal, LumiiSpace.lg)
                 .padding(.vertical, LumiiSpace.sm)
                 .frame(minHeight: LumiiSpace.minimumTouchTarget)
                 .frame(maxWidth: .infinity)
                 .background {
                     RoundedRectangle(cornerRadius: LumiiRadius.md, style: .continuous)
-                        .fill(theme.accentColor)
+                        .fill(theme.accentFill)
                 }
                 .opacity(isEnabled ? 1 : 0.45)
                 .lumiiElevation(configuration.isPressed ? .flat : .resting)

@@ -148,7 +148,7 @@ final class CaptureQualityTests: XCTestCase {
         XCTAssertEqual(reading.sharpness, .sharp)
         XCTAssertEqual(reading.score, 1, accuracy: 1e-9)
         XCTAssertTrue(reading.guidance.isEmpty)
-        XCTAssertEqual(reading.summary, "This photo looks good.")
+        XCTAssertEqual(reading.summary, "this photo looks good.")
     }
 
     // MARK: - Confidence ceiling

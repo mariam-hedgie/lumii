@@ -69,21 +69,21 @@ public struct GarmentVisionAnalyzer: Sendable {
     /// guidance the user can act on.
     public func analyze(_ image: CGImage) async -> GarmentVisionResult {
         guard let qualityRaster = RasterImage.make(from: image, maximumEdge: qualityEdge) else {
-            return unreadable(reason: "Lumii could not open this photo's pixels.")
+            return unreadable(reason: "lumii could not open this photo's pixels.")
         }
 
         // 1. Quality first.
         let quality = CaptureQualityAssessor.assess(qualityRaster.luminance)
 
         guard let colorRaster = RasterImage.make(from: image, maximumEdge: colorEdge) else {
-            return unreadable(reason: "Lumii could not open this photo's pixels.")
+            return unreadable(reason: "lumii could not open this photo's pixels.")
         }
 
         guard quality.isUsable else {
             // Refusing to propose is the honest outcome here. Guidance still
             // goes back, because the user can fix this in ten seconds.
             var notes = quality.guidance
-            notes.append("Lumii did not read a colour from this one — a clearer photo will give a much better answer.")
+            notes.append("lumii did not read a colour from this one — a clearer photo will give a much better answer.")
             return GarmentVisionResult(
                 analysis: GarmentVisionAnalysis(
                     quality: quality,
@@ -92,7 +92,7 @@ public struct GarmentVisionAnalyzer: Sendable {
                     surface: SurfaceReading(
                         surface: .undetermined,
                         confidence: .unknown,
-                        explanation: "The photo is not clear enough to tell solid from patterned."
+                        explanation: "the photo is not clear enough to tell solid from patterned."
                     ),
                     opacitySignal: nil,
                     lightness: nil,
@@ -134,10 +134,10 @@ public struct GarmentVisionAnalyzer: Sendable {
         notes.append(contentsOf: quality.guidance)
         notes.append(segmentation.explanation)
         if palette == nil {
-            notes.append("There was not enough of the garment in frame to read a colour.")
+            notes.append("there was not enough of the garment in frame to read a colour.")
         }
         if let opacity { notes.append(opacity.explanation) }
-        notes.append("These are Lumii's guesses from one photo, not facts about the garment. Fabric, stretch and warmth are not visible in a picture, so Lumii leaves them for you.")
+        notes.append("these are lumii's guesses from one photo, not facts about the garment. fabric, stretch and warmth are not visible in a picture, so lumii leaves them for you.")
 
         return GarmentVisionResult(
             analysis: GarmentVisionAnalysis(
@@ -171,7 +171,7 @@ public struct GarmentVisionAnalyzer: Sendable {
             return SurfaceReading(
                 surface: .undetermined,
                 confidence: .unknown,
-                explanation: "No colours were read, so solid or patterned is unknown."
+                explanation: "no colours were read, so solid or patterned is unknown."
             )
         }
 
@@ -184,7 +184,7 @@ public struct GarmentVisionAnalyzer: Sendable {
             return SurfaceReading(
                 surface: .patterned,
                 confidence: ProposalConfidence.scaled(base: 0.7, quality: quality, segmentation: segmentation),
-                explanation: "Two or more colours are mixed together across the garment, which usually means a pattern. Lumii cannot tell what kind of pattern from a photo."
+                explanation: "two or more colours are mixed together across the garment, which usually means a pattern. lumii cannot tell what kind of pattern from a photo."
             )
         }
 
@@ -192,14 +192,14 @@ public struct GarmentVisionAnalyzer: Sendable {
             return SurfaceReading(
                 surface: .solid,
                 confidence: ProposalConfidence.scaled(base: 0.75, quality: quality, segmentation: segmentation),
-                explanation: "Nearly all of the garment is one colour."
+                explanation: "nearly all of the garment is one colour."
             )
         }
 
         return SurfaceReading(
             surface: .undetermined,
             confidence: .unknown,
-            explanation: "There is more than one colour here, but not laid out clearly enough to call it a pattern. It could be light and shadow."
+            explanation: "there is more than one colour here, but not laid out clearly enough to call it a pattern. it could be light and shadow."
         )
     }
 
@@ -236,7 +236,7 @@ public struct GarmentVisionAnalyzer: Sendable {
                 opacity: .semiSheer,
                 confidence: confidence,
                 partialCoverageFraction: fraction,
-                explanation: "Light seems to be coming through parts of this, so it may be semi-sheer — worth checking against the light."
+                explanation: "light seems to be coming through parts of this, so it may be semi-sheer — worth checking against the light."
             )
         }
         if fraction <= 0.02 {
@@ -244,7 +244,7 @@ public struct GarmentVisionAnalyzer: Sendable {
                 opacity: .opaque,
                 confidence: confidence,
                 partialCoverageFraction: fraction,
-                explanation: "Nothing shows through in this photo, so it is probably opaque."
+                explanation: "nothing shows through in this photo, so it is probably opaque."
             )
         }
         return nil

@@ -121,8 +121,8 @@ public enum ModelUnavailability: String, Sendable, Equatable, Hashable, Codable,
     /// is simpler than usual.
     public var explanation: String {
         switch self {
-        case .deviceNotEligible: "this device can't run Apple Intelligence"
-        case .appleIntelligenceNotEnabled: "Apple Intelligence is turned off"
+        case .deviceNotEligible: "this device can't run apple intelligence"
+        case .appleIntelligenceNotEnabled: "apple intelligence is turned off"
         case .modelNotReady: "the on-device model is still downloading"
         case .unsupportedLanguage: "the on-device model doesn't support this language yet"
         }
@@ -157,15 +157,15 @@ public enum IntelligenceSource: Sendable, Equatable, Hashable, Codable {
     public var explanation: String {
         switch self {
         case .onDeviceModel:
-            "Read on your device by Apple Intelligence."
+            "read on your device by apple intelligence."
         case .deterministicRules:
-            "Read by Lumii's own rules, on your device."
+            "read by lumii's own rules, on your device."
         case .deterministicAfterModelUnavailable(let reason):
-            "Read by Lumii's own rules — \(reason.explanation)."
+            "read by lumii's own rules — \(reason.explanation)."
         case .deterministicAfterModelTimeout(let seconds):
-            "Read by Lumii's own rules — the on-device model took longer than \(Self.format(seconds))s."
+            "read by lumii's own rules — the on-device model took longer than \(Self.format(seconds))s."
         case .deterministicAfterModelError:
-            "Read by Lumii's own rules — the on-device model couldn't answer."
+            "read by lumii's own rules — the on-device model couldn't answer."
         }
     }
 
@@ -208,11 +208,11 @@ public enum StyleIntelligenceError: Error, Sendable, Equatable, Hashable {
 extension StyleIntelligenceError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .emptyRequest: "Tell Lumii what today looks like."
-        case .modelUnavailable(let reason): "The on-device model isn't available — \(reason.explanation)."
-        case .timedOut: "The on-device model took too long."
-        case .unusableReading: "Lumii couldn't make sense of that reading."
-        case .failed(let detail): "Lumii couldn't read that: \(detail)."
+        case .emptyRequest: "tell lumii what today looks like."
+        case .modelUnavailable(let reason): "the on-device model isn't available — \(reason.explanation)."
+        case .timedOut: "the on-device model took too long."
+        case .unusableReading: "lumii couldn't make sense of that reading."
+        case .failed(let detail): "lumii couldn't read that: \(detail)."
         }
     }
 }
@@ -229,5 +229,5 @@ public enum LanguageInference {
     public static let provenance: DerivedProvenance = .textInferred
 
     /// What a surface should say about where a read constraint came from.
-    public static let sourceExplanation = "Lumii read this from what you wrote"
+    public static let sourceExplanation = "lumii read this from what you wrote"
 }

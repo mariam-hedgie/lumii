@@ -301,16 +301,16 @@ public struct ReferencePasteResult: Sendable, Equatable {
     /// what did not.
     public var summary: String {
         if placements.isEmpty && gaps.isEmpty {
-            return "There is no garment in this reference to copy yet — only the styling ideas."
+            return "there is no garment in this reference to copy yet — only the styling ideas."
         }
         if placements.isEmpty {
-            return "Nothing in your closet is close enough to build this. Lumii has not swapped in anything unrelated."
+            return "nothing in your closet is close enough to build this. lumii has not swapped in anything unrelated."
         }
         let placed = "\(placements.count) \(placements.count == 1 ? "piece" : "pieces") from your closet"
         if gaps.isEmpty {
-            return "A starting point built from \(placed)."
+            return "a starting point built from \(placed)."
         }
-        return "A starting point built from \(placed). \(gaps.count) \(gaps.count == 1 ? "idea has" : "ideas have") nothing close enough that you own."
+        return "a starting point built from \(placed). \(gaps.count) \(gaps.count == 1 ? "idea has" : "ideas have") nothing close enough that you own."
     }
 }
 
@@ -456,8 +456,8 @@ public struct ReferencePasteEngine: Sendable {
             // the reference was silent about this job, or it spoke and nothing
             // owned could answer.
             let explanation = gapFamilies.contains(family)
-                ? "Nothing you own carries this reference's \(family.displayName), so \(name) stayed on."
-                : "This reference says nothing about your \(family.displayName), so \(name) stayed."
+                ? "nothing you own carries this reference's \(family.displayName), so \(name) stayed on."
+                : "this reference says nothing about your \(family.displayName), so \(name) stayed."
             carried.append(
                 ReferenceCarriedLayer(
                     layerID: layer.id,
@@ -522,7 +522,7 @@ public struct ReferencePasteEngine: Sendable {
                 carriedLayers: [],
                 stylingNotes: notes,
                 mappings: [],
-                structuralNotes: ["That idea is a styling note rather than a garment, so there is no piece to place."]
+                structuralNotes: ["that idea is a styling note rather than a garment, so there is no piece to place."]
             )
         }
 
@@ -595,7 +595,7 @@ public struct ReferencePasteEngine: Sendable {
                         layerID: layer.id,
                         itemID: itemID,
                         role: layer.role,
-                        explanation: "Kept from the look you had on."
+                        explanation: "kept from the look you had on."
                     )
                 },
                 stylingNotes: notes,
@@ -652,7 +652,7 @@ public struct ReferencePasteEngine: Sendable {
         preview.referenceSourceID = result.referenceID
         preview = detector.applying(to: preview, closet: closet, needsFootLayerForTheDay: nil)
 
-        let explanation = "You chose \(item.name) as the stand-in for \"\(gap.suggestedSearch)\". Lumii would not have put it on by itself."
+        let explanation = "you chose \(item.name) as the stand-in for \"\(gap.suggestedSearch)\". lumii would not have put it on by itself."
 
         var mappings = result.mappings
         if let index = mappings.firstIndex(where: { $0.ingredientID == gap.ingredientID }) {
@@ -819,7 +819,7 @@ public struct ReferencePasteEngine: Sendable {
                     reason: .nothingInThatRole,
                     closestSubstituteItemID: nil,
                     suggestedSearch: searchPhrase(for: phrase, role: role),
-                    explanation: "You do not own anything that works as \(article(for: role.displayName)) \(role.displayName), so Lumii has left \"\(phrase)\" out rather than putting something unrelated in its place."
+                    explanation: "you do not own anything that works as \(article(for: role.displayName)) \(role.displayName), so lumii has left \"\(phrase)\" out rather than putting something unrelated in its place."
                 )
             )
         }
@@ -832,7 +832,7 @@ public struct ReferencePasteEngine: Sendable {
                     reason: .onlyADistantSubstitute,
                     closestSubstituteItemID: best.item.id,
                     suggestedSearch: searchPhrase(for: phrase, role: role),
-                    explanation: "Nothing you own reads as \"\(phrase)\". The closest \(family.displayName) you own is \(best.item.name) — Lumii has not put it on for you, because it is a different piece."
+                    explanation: "nothing you own reads as \"\(phrase)\". the closest \(family.displayName) you own is \(best.item.name) — lumii has not put it on for you, because it is a different piece."
                 )
             )
         }
@@ -905,7 +905,7 @@ public struct ReferencePasteEngine: Sendable {
         if !candidate.sharedColours.isEmpty {
             reasons.append("it sits in the reference's \(list(candidate.sharedColours))")
         }
-        let hedge = confidence >= .high ? "" : " This is a starting point, not a match for the exact piece in the picture."
+        let hedge = confidence >= .high ? "" : " this is a starting point, not a match for the exact piece in the picture."
         return "\(candidate.item.name) stands in for \"\(phrase)\" because \(list(reasons, conjunction: "and")).\(hedge)"
     }
 

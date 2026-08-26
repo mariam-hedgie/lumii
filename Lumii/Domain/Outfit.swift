@@ -36,12 +36,12 @@ public enum OutfitLayerSlot: String, Sendable, CaseIterable, Codable, Hashable, 
 
     public var displayName: String {
         switch self {
-        case .foundation: "Foundation"
-        case .mainGarment: "Main garments"
-        case .functionalLayer: "Layers"
-        case .footSystem: "Feet"
-        case .accessory: "Accessories"
-        case .practicalExtra: "Practical extras"
+        case .foundation: "foundation"
+        case .mainGarment: "main garments"
+        case .functionalLayer: "layers"
+        case .footSystem: "feet"
+        case .accessory: "accessories"
+        case .practicalExtra: "practical extras"
         }
     }
 
@@ -194,9 +194,9 @@ public enum OutfitRepresentation: String, Sendable, CaseIterable, Codable, Hasha
 
     public var displayName: String {
         switch self {
-        case .flatLay: "Flat lay"
-        case .bodyDouble: "Body double"
-        case .garmentStudio: "Garment studio"
+        case .flatLay: "flat lay"
+        case .bodyDouble: "body double"
+        case .garmentStudio: "garment studio"
         }
     }
 
@@ -428,9 +428,9 @@ public extension OutfitDependency {
             satisfyingRoles: GarmentRole.braSolutions,
             explanation: "\(necklineDescription) exposes everyday bra straps.",
             options: [
-                "Use a convertible bra from your closet",
-                "Wear the straps visible on purpose",
-                "Swap the top"
+                "use a convertible bra from your closet",
+                "wear the straps visible on purpose",
+                "swap the top"
             ]
         )
     }
@@ -443,9 +443,9 @@ public extension OutfitDependency {
             satisfyingRoles: [.cami, .slip, .baseLayer, .undershirt, .bodysuit],
             explanation: "\(itemName) is sheer enough that what is underneath will read through.",
             options: [
-                "Add a cami or slip underneath",
-                "Choose seamless, matching underwear",
-                "Swap the piece"
+                "add a cami or slip underneath",
+                "choose seamless, matching underwear",
+                "swap the piece"
             ]
         )
     }
@@ -458,9 +458,9 @@ public extension OutfitDependency {
             satisfyingRoles: [.socks, .hosiery],
             explanation: "\(itemName) needs socks or hosiery for a full day of walking.",
             options: [
-                "Add socks or hosiery",
-                "Add blister prevention",
-                "Swap to a shoe you can wear bare"
+                "add socks or hosiery",
+                "add blister prevention",
+                "swap to a shoe you can wear bare"
             ]
         )
     }

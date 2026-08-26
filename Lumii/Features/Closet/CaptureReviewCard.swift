@@ -39,7 +39,7 @@ struct CaptureReviewCard: View {
         if let sentence = model.qualitySentence {
             PaperSurface(elevation: .flat, fill: .sunken) {
                 VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                    Text("THE PHOTO")
+                    Text("the photo")
                         .lumiiFont(.eyebrow)
                         .foregroundStyle(theme.textTertiary)
 
@@ -80,11 +80,11 @@ struct CaptureReviewCard: View {
 
     private var unusableNotice: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            Text("Lumii did not read a colour from this one.")
+            Text("lumii did not read a colour from this one.")
                 .lumiiFont(.headline)
                 .foregroundStyle(theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Rather than guess, it is leaving this blank. Another photo in better light will give a much better answer — or just name the piece yourself and carry on.")
+            Text("rather than guess, it is leaving this blank. another photo in better light will give a much better answer — or just name the piece yourself and carry on.")
                 .lumiiFont(.callout)
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -98,14 +98,14 @@ struct CaptureReviewCard: View {
     private var colorSection: some View {
         if model.proposedColors.isEmpty {
             UncertaintyLabel(
-                label: "Colour",
-                claim: "Not read from this photo",
+                label: "colour",
+                claim: "not read from this photo",
                 confidence: .unknown,
                 source: .nothingYet(needs: "a photo with more of the garment in frame")
             )
         } else {
             VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-                sectionHeading("COLOUR", detail: "Tap to accept, or correct it in your own words.")
+                sectionHeading("colour", detail: "tap to accept, or correct it in your own words.")
                 ForEach(Array(model.proposedColors.enumerated()), id: \.offset) { index, attribute in
                     ProposedColorRow(
                         attribute: attribute,
@@ -125,20 +125,20 @@ struct CaptureReviewCard: View {
     private var opacitySection: some View {
         if let opacity = model.proposedOpacity {
             VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-                sectionHeading("SEE-THROUGH", detail: "A weak hint from the cut-out. Hold it up to the light to be sure.")
+                sectionHeading("see-through", detail: "a weak hint from the cut-out. hold it up to the light to be sure.")
                 PaperSurface(elevation: .resting) {
                     VStack(alignment: .leading, spacing: LumiiSpace.sm) {
                         UncertaintyLabel(
-                            claim: "Looks \(opacity.value.plainDescription)",
+                            claim: "looks \(opacity.value.plainDescription)",
                             confidence: opacity.reviewConfidence,
                             source: opacity.reviewSource(needs: "holding it up to the light")
                         )
                         if !opacity.isUserConfirmed {
                             HStack(spacing: LumiiSpace.xs) {
-                                LumiiChip("That's right", symbolName: "checkmark", tone: .accent) {
+                                LumiiChip("that's right", symbolName: "checkmark", tone: .accent) {
                                     model.acceptOpacity()
                                 }
-                                LumiiChip("Not really", symbolName: "xmark", tone: .neutral) {
+                                LumiiChip("not really", symbolName: "xmark", tone: .neutral) {
                                     model.rejectOpacity()
                                 }
                             }
@@ -156,11 +156,11 @@ struct CaptureReviewCard: View {
         if let analysis = model.analysis {
             let reading = analysis.surface
             VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                sectionHeading("SURFACE", detail: nil)
+                sectionHeading("surface", detail: nil)
                 UncertaintyLabel(
                     claim: reading.surface == .undetermined
-                        ? "Solid or patterned is not clear from this photo"
-                        : "Reads as \(reading.surface.displayName)",
+                        ? "solid or patterned is not clear from this photo"
+                        : "reads as \(reading.surface.displayName)",
                     confidence: ClosetPresentation.confidence(reading.confidence, isUserConfirmed: false),
                     source: reading.confidence == .unknown
                         ? .nothingYet(needs: "a flatter, more even photo of the whole piece")
@@ -179,10 +179,10 @@ struct CaptureReviewCard: View {
     private var notVisiblePanel: some View {
         PaperSurface(elevation: .flat, fill: .sunken) {
             VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                Text("NOT VISIBLE IN A PHOTO")
+                Text("not visible in a photo")
                     .lumiiFont(.eyebrow)
                     .foregroundStyle(theme.textTertiary)
-                Text("Lumii will not guess at these from a picture — a linen shirt and a viscose shirt of the same colour are the same pixels. Tell it when you want to; leaving them unknown is fine.")
+                Text("lumii will not guess at these from a picture — a linen shirt and a viscose shirt of the same colour are the same pixels. tell it when you want to; leaving them unknown is fine.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -242,7 +242,7 @@ private struct ProposedColorRow: View {
                 HStack(alignment: .top, spacing: LumiiSpace.sm) {
                     swatch
                     UncertaintyLabel(
-                        label: isDominant ? "Reads first" : "Also here",
+                        label: isDominant ? "reads first" : "also here",
                         claim: colour.name,
                         confidence: attribute.reviewConfidence,
                         source: attribute.reviewSource(needs: "a clearer photo of the whole piece")
@@ -287,21 +287,21 @@ private struct ProposedColorRow: View {
 
     private var actions: some View {
         HStack(spacing: LumiiSpace.xs) {
-            LumiiChip("That's it", symbolName: "checkmark", tone: .accent, action: onAccept)
-                .accessibilityLabel("Accept \(colour.name) as the colour")
-            LumiiChip("Call it something else", symbolName: "pencil", tone: .neutral) {
+            LumiiChip("that's it", symbolName: "checkmark", tone: .accent, action: onAccept)
+                .accessibilityLabel("accept \(colour.name) as the colour")
+            LumiiChip("call it something else", symbolName: "pencil", tone: .neutral) {
                 draftName = colour.name
                 isRenaming = true
                 isNameFocused = true
             }
-            LumiiChip("Not on this", symbolName: "xmark", tone: .neutral, action: onReject)
-                .accessibilityLabel("Remove \(colour.name)")
+            LumiiChip("not on this", symbolName: "xmark", tone: .neutral, action: onReject)
+                .accessibilityLabel("remove \(colour.name)")
         }
     }
 
     private var renameField: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            TextField("What do you call this colour?", text: $draftName)
+            TextField("what do you call this colour?", text: $draftName)
                 .lumiiFont(.body)
                 .textInputAutocapitalization(.never)
                 .focused($isNameFocused)
@@ -311,14 +311,14 @@ private struct ProposedColorRow: View {
                     RoundedRectangle(cornerRadius: LumiiRadius.sm, style: .continuous)
                         .fill(theme.sunken)
                 }
-                .accessibilityLabel("Colour name")
+                .accessibilityLabel("colour name")
 
             HStack(spacing: LumiiSpace.xs) {
-                LumiiChip("Save", symbolName: "checkmark", tone: .accent) {
+                LumiiChip("save", symbolName: "checkmark", tone: .accent) {
                     onRename(draftName)
                     isRenaming = false
                 }
-                LumiiChip("Leave it", tone: .neutral) {
+                LumiiChip("leave it", tone: .neutral) {
                     isRenaming = false
                 }
             }

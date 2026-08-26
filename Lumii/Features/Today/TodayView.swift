@@ -57,7 +57,7 @@ public struct TodayView: View {
                 .contentShape(Rectangle())
             }
             .accessibilityLabel("Open menu")
-            .accessibilityHint("Your closet, lookbooks, search and settings")
+            .accessibilityHint("your closet, lookbooks, search and settings")
 
             Spacer(minLength: LumiiSpace.xs)
 
@@ -119,7 +119,7 @@ public struct TodayView: View {
                 VStack(alignment: .leading, spacing: LumiiSpace.xs) {
                     Text(clue.headline)
                         .lumiiFont(.headline)
-                        .foregroundStyle(theme.accentColor)
+                        .foregroundStyle(theme.accentInk)
                     Text(clue.detail)
                         .lumiiFont(.callout)
                         .foregroundStyle(theme.textSecondary)
@@ -131,7 +131,7 @@ public struct TodayView: View {
             if session.thinkingLooksSlow {
                 HStack(spacing: LumiiSpace.xs) {
                     ProgressView().controlSize(.small)
-                    Text("Reading what you wrote, on your device.")
+                    Text("reading what you wrote, on your device.")
                         .lumiiFont(.callout)
                         .foregroundStyle(theme.textSecondary)
                 }
@@ -159,7 +159,7 @@ public struct TodayView: View {
         let keptSomethingToday = model.savedOutfits.contains {
             Calendar.current.isDateInToday($0.savedAt)
         }
-        return keptSomethingToday ? "What else does today need?" : "What are we getting dressed for?"
+        return keptSomethingToday ? "what else does today need?" : "what are we getting dressed for?"
     }
 
     // MARK: Gaps
@@ -168,7 +168,7 @@ public struct TodayView: View {
     private var gapContent: some View {
         if let gap = session.nextNeededPiece {
             VStack(alignment: .leading, spacing: LumiiSpace.md) {
-                Text("One thing missing")
+                Text("one thing missing")
                     .lumiiFont(.eyebrow)
                     .foregroundStyle(theme.textTertiary)
 
@@ -183,18 +183,18 @@ public struct TodayView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                    Button("Add \(gap.label)") {
+                    Button("add \(gap.label)") {
                         navigate(.closet)
                     }
                     .buttonStyle(.lumiiPrimary)
 
-                    Button("Try the sample closet") {
+                    Button("try the sample closet") {
                         model.replaceCloset(with: LumiiSampleCloset.items)
                         submit()
                     }
                     .buttonStyle(.lumiiSecondary)
 
-                    Button("Save this for later") {
+                    Button("save this for later") {
                         session.saveForLater()
                     }
                     .buttonStyle(.lumiiSecondary)
@@ -210,7 +210,7 @@ public struct TodayView: View {
     private var sessionContent: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.lg) {
             VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-                Text("Your first idea")
+                Text("your first idea")
                     .lumiiFont(.eyebrow)
                     .foregroundStyle(theme.textTertiary)
 
@@ -269,15 +269,15 @@ public struct TodayView: View {
                 VStack(spacing: LumiiSpace.xs) {
                     if session.isPreviewingReference {
                         HStack(spacing: LumiiSpace.xs) {
-                            Button("Undo idea") { session.undoReferencePreview() }
+                            Button("undo idea") { session.undoReferencePreview() }
                                 .buttonStyle(.lumiiSecondary)
                                 .frame(maxWidth: .infinity)
-                            Button("Keep idea") { _ = session.keepReferencePreview() }
+                            Button("keep idea") { _ = session.keepReferencePreview() }
                                 .buttonStyle(.lumiiPrimary)
                                 .frame(maxWidth: .infinity)
                         }
                     } else if !model.references.isEmpty {
-                        Menu("Try a saved idea") {
+                        Menu("try a saved idea") {
                             ForEach(model.references) { reference in
                                 Button(reference.note.originalText) { _ = session.previewReference(reference) }
                             }
@@ -294,7 +294,7 @@ public struct TodayView: View {
                 }
                 .padding(.horizontal, LumiiSpace.screenMargin)
             } else if case .resting = session.phase {
-                Text("Try: \u{201C}Dinner, but I\u{2019}ll be walking and it might rain.\u{201D}")
+                Text("try: \u{201C}dinner, but i\u{2019}ll be walking and it might rain.\u{201D}")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -323,9 +323,9 @@ public struct TodayView: View {
             Button(action: submit) {
                 Image(systemName: "arrow.up")
                     .font(.headline.weight(.semibold))
-                    .foregroundStyle(theme.onAccent)
+                    .foregroundStyle(theme.onAccentFill)
                     .frame(width: LumiiSpace.minimumTouchTarget, height: LumiiSpace.minimumTouchTarget)
-                    .background(theme.accentColor, in: Circle())
+                    .background(theme.accentFill, in: Circle())
             }
             .accessibilityLabel("Find an outfit")
         }
@@ -342,7 +342,7 @@ public struct TodayView: View {
     }
 
     private var composerPlaceholder: String {
-        session.isSessionActive ? "Describe a different day" : "Tell lumii about your day"
+        session.isSessionActive ? "describe a different day" : "tell lumii about your day"
     }
 
     // MARK: - Actions
@@ -368,7 +368,7 @@ public struct TodayView: View {
     }
 }
 
-#Preview("Today — resting") {
+#Preview("today — resting") {
     TodayView()
         .environment(LumiiAppModel.preview())
 }

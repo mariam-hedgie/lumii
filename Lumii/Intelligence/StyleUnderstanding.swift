@@ -73,7 +73,7 @@ public struct ConstraintAmbiguity: Identifiable, Sendable, Equatable, Hashable, 
         ExtractedConstraint(
             value: candidate,
             confidence: .medium,
-            evidence: TextEvidence(quotedPhrase: phrase, rationale: "Lumii asked what this meant")
+            evidence: TextEvidence(quotedPhrase: phrase, rationale: "lumii asked what this meant")
         )
         .confirmed(confirmation)
     }
@@ -105,8 +105,8 @@ public struct ExtractedExclusion: Identifiable, Sendable, Equatable, Hashable, C
 
     public var explanation: String {
         evidence.isQuoted
-            ? "You said you didn't want this: \u{201C}\(evidence.quotedPhrase)\u{201D}."
-            : "Lumii read this as something to avoid."
+            ? "you said you didn't want this: \u{201C}\(evidence.quotedPhrase)\u{201D}."
+            : "lumii read this as something to avoid."
     }
 }
 

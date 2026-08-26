@@ -57,7 +57,11 @@ public enum LumiiSampleCloset {
         ClosetItem(id: id("accessory-scarf"), name: "Silk neck scarf", category: .accessory, roles: [.scarf], warmth: 1)
     ].map { item in
         var marked = item
-        marked.note = UserWording("Fictional sample for trying Lumii. Not a claim about your wardrobe.", writtenAt: item.addedAt)
+        // Lumii speaking about its own sample data, so it follows the lowercase
+        // interface language. The sample garment *names* keep their capitals on
+        // purpose: they stand in for words a person typed, and the rule is that
+        // Lumii never restyles those.
+        marked.note = UserWording("fictional sample for trying lumii. not a claim about your wardrobe.", writtenAt: item.addedAt)
         return marked
     }
 

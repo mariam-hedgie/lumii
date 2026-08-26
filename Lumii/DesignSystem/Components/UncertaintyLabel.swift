@@ -19,10 +19,10 @@ public enum LumiiConfidence: String, Sendable, Hashable, CaseIterable, Identifia
 
     public var displayName: String {
         switch self {
-        case .stated: "From you"
-        case .likely: "Likely"
-        case .possible: "Possible"
-        case .unknown: "Unknown"
+        case .stated: "from you"
+        case .likely: "likely"
+        case .possible: "possible"
+        case .unknown: "unknown"
         }
     }
 
@@ -56,7 +56,7 @@ public enum LumiiClaimSource: Sendable, Hashable {
 
     public var phrase: String {
         switch self {
-        case .youTold: "you told Lumii"
+        case .youTold: "you told lumii"
         case .youConfirmed: "you confirmed this"
         case .photoAnalysis: "read from your photo"
         case .yourWords: "read from what you wrote"
@@ -124,10 +124,10 @@ public struct UncertaintyLabel: View {
 
     private var provenanceText: String {
         switch confidence {
-        case .stated: "In your words — \(source.phrase)."
-        case .likely: "Lumii's read, \(source.phrase). Likely, not confirmed."
-        case .possible: "Lumii's guess, \(source.phrase). Worth a check."
-        case .unknown: "Lumii doesn't know: \(source.phrase)."
+        case .stated: "in your words — \(source.phrase)."
+        case .likely: "lumii's read, \(source.phrase). likely, not confirmed."
+        case .possible: "lumii's guess, \(source.phrase). worth a check."
+        case .unknown: "lumii doesn't know: \(source.phrase)."
         }
     }
 
@@ -196,7 +196,7 @@ public struct UncertaintyLabel: View {
                         .lumiiFont(.callout)
                         .foregroundStyle(claimColour)
                 }
-                Text(confidence.displayName.lowercased() + " · " + source.phrase)
+                Text(confidence.displayName + " · " + source.phrase)
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .lineLimit(1)

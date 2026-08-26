@@ -19,15 +19,15 @@ public enum ClosetCategory: String, Sendable, CaseIterable, Codable, Hashable {
 
     public var displayName: String {
         switch self {
-        case .foundation: "Foundation"
-        case .top: "Top"
-        case .bottom: "Bottom"
-        case .dress: "Dress or one-piece"
-        case .layer: "Layer"
-        case .outerwear: "Outerwear"
-        case .shoes: "Shoes"
-        case .accessory: "Accessory"
-        case .practical: "Practical extra"
+        case .foundation: "foundation"
+        case .top: "top"
+        case .bottom: "bottom"
+        case .dress: "dress or one-piece"
+        case .layer: "layer"
+        case .outerwear: "outerwear"
+        case .shoes: "shoes"
+        case .accessory: "accessory"
+        case .practical: "practical extra"
         }
     }
 
@@ -315,8 +315,8 @@ public enum GarmentCondition: String, Sendable, CaseIterable, Codable, Hashable 
 
     public var displayName: String {
         switch self {
-        case .needsRepair: "Needs repair"
-        case .needsTailoring: "Needs tailoring"
+        case .needsRepair: "needs repair"
+        case .needsTailoring: "needs tailoring"
         default: rawValue.capitalized
         }
     }
@@ -345,9 +345,9 @@ public struct PhysicalLocation: Sendable, Equatable, Codable, Hashable {
 
         public var displayName: String {
             switch self {
-            case .laundryRoom: "Laundry room"
-            case .otherHome: "Another home"
-            case .withSomeoneElse: "With someone else"
+            case .laundryRoom: "laundry room"
+            case .otherHome: "another home"
+            case .withSomeoneElse: "with someone else"
             default: rawValue.capitalized
             }
         }

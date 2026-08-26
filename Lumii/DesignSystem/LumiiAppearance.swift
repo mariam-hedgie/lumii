@@ -11,9 +11,9 @@ public enum LumiiAppearance: String, Sendable, Hashable, CaseIterable, Identifia
 
     public var displayName: String {
         switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
+        case .system: "system"
+        case .light: "light"
+        case .dark: "dark"
         }
     }
 
@@ -71,7 +71,9 @@ public final class LumiiThemeController {
         let storedAppearance = defaults.string(forKey: StorageKey.appearance)
         let storedAccent = defaults.string(forKey: StorageKey.accent)
         self.appearance = storedAppearance.flatMap(LumiiAppearance.init(rawValue:)) ?? .system
-        self.accent = storedAccent.flatMap(LumiiAccent.init(rawValue:)) ?? .default
+        // `LumiiAccent.stored` also accepts the pre-rename names, so warming up
+        // the palette does not silently discard someone's saved choice.
+        self.accent = storedAccent.flatMap(LumiiAccent.stored) ?? .default
     }
 
     /// An in-memory controller for previews, the gallery and tests — never

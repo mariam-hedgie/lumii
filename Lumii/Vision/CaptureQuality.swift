@@ -13,13 +13,20 @@ public enum CaptureSharpness: String, Sendable, Equatable, CaseIterable {
     case undetermined
 
     /// How much of a proposal's confidence survives this reading.
+    ///
+    /// `undetermined` is zero, not a middling 0.7. A frame too flat to judge
+    /// carries no garment detail, so there is nothing for a proposal's
+    /// confidence to survive *on*. It used to score 0.7, which meant an
+    /// unusable photo still produced a healthy-looking `score` — gated
+    /// correctly by `isUsable`, but a number that quietly disagreed with the
+    /// gate is a trap for the next person to read it.
     public var confidenceMultiplier: Double {
         switch self {
         case .sharp: 1.0
         case .acceptable: 0.85
         case .soft: 0.55
         case .blurred: 0.25
-        case .undetermined: 0.7
+        case .undetermined: 0.0
         }
     }
 }
@@ -121,9 +128,11 @@ public struct CaptureQualityAssessment: Sendable, Equatable {
     /// The strongest confidence any proposal from this photo may carry.
     /// Never `.certain`: that belongs to the user alone.
     public var confidenceCeiling: Confidence {
-        // A nearly uniform frame has no observable garment detail. Even if its
-        // exposure multiplier happens to yield a numerical score, it cannot
-        // support a colour or name proposal.
+        // A nearly uniform frame has no observable garment detail, so it cannot
+        // support a colour or name proposal. `undetermined` now zeroes the score
+        // too, which reaches the same answer through the arithmetic — this stays
+        // as the explicit statement of the rule, so a future change to the
+        // multipliers cannot quietly reopen the hole it was written to close.
         if sharpness == .undetermined { return .unknown }
         switch score {
         case 0.8...: return .high
@@ -140,7 +149,7 @@ public struct CaptureQualityAssessment: Sendable, Equatable {
 
     /// One sentence for a review card.
     public var summary: String {
-        guidance.isEmpty ? "This photo looks good." : guidance.joined(separator: " ")
+        guidance.isEmpty ? "this photo looks good." : guidance.joined(separator: " ")
     }
 }
 
@@ -366,28 +375,28 @@ public enum CaptureQualityAssessor {
 
         switch sharpness {
         case .blurred:
-            lines.append("This one came out blurry — resting the phone on something steady usually fixes it.")
+            lines.append("this one came out blurry — resting the phone on something steady usually fixes it.")
         case .soft:
-            lines.append("A little soft. Tapping the garment on screen to focus should sharpen it.")
+            lines.append("a little soft. tapping the garment on screen to focus should sharpen it.")
         case .undetermined:
-            lines.append("There is not much detail in this frame, so Lumii cannot tell whether it is in focus.")
+            lines.append("there is not much detail in this frame, so lumii cannot tell whether it is in focus.")
         case .sharp, .acceptable:
             break
         }
 
         switch exposure {
         case .underexposed:
-            lines.append("A little dark — try near a window. The darkest parts have gone to black, and the colour there cannot be recovered.")
+            lines.append("a little dark — try near a window. the darkest parts have gone to black, and the colour there cannot be recovered.")
         case .dim:
-            lines.append("A little dark — near a window would read truer.")
+            lines.append("a little dark — near a window would read truer.")
         case .overexposed:
             if highlightClipped >= 0.08 {
-                lines.append("Part of it has blown out to pure white, so Lumii cannot read the colour there. Turning away from the light helps.")
+                lines.append("part of it has blown out to pure white, so lumii cannot read the colour there. turning away from the light helps.")
             } else {
-                lines.append("Quite bright. Softer light would read truer.")
+                lines.append("quite bright. softer light would read truer.")
             }
         case .bright:
-            lines.append("Slightly bright, so the colour may read lighter than it really is.")
+            lines.append("slightly bright, so the colour may read lighter than it really is.")
         case .balanced:
             break
         }

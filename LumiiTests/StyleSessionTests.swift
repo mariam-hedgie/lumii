@@ -284,11 +284,11 @@ final class StyleSessionTests: XCTestCase {
         let soft = StyleDirection(name: "soft feminine", priority: .available)
         let system = PersonalStyleSystem(directions: [y2k, soft])
 
-        XCTAssertEqual(system.explanation(for: [y2k.id]), "This leans on your casual Y2K direction.")
+        XCTAssertEqual(system.explanation(for: [y2k.id]), "this leans on your casual Y2K direction.")
         XCTAssertEqual(
             system.explanation(for: [y2k.id, soft.id]),
-            "This mixes your casual Y2K and soft feminine directions."
+            "this mixes your casual Y2K and soft feminine directions."
         )
-        XCTAssertEqual(system.explanation(for: []), "This follows your saved formula.")
+        XCTAssertEqual(system.explanation(for: []), "this follows your saved formula.")
     }
 }

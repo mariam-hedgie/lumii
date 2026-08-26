@@ -148,7 +148,7 @@ extension StyleRecommendationEngine {
            warmth.value < requirements.minimumOuterLayerWarmth {
             notes.append(
                 PracticalNote(
-                    id: StableID.make("note", "thinLayer", layerEntry.item.id.uuidString),
+                    id: StableID.make("note", "thinlayer", layerEntry.item.id.uuidString),
                     kind: .weather,
                     text: "\(layerEntry.item.name) may not be warm enough on its own for the day you described.",
                     confidence: warmth.isUserConfirmed ? .high : .low,
@@ -162,9 +162,9 @@ extension StyleRecommendationEngine {
         if !unknownWarmth.isEmpty {
             notes.append(
                 PracticalNote(
-                    id: StableID.make(["note", "unknownWarmth"] + unknownWarmth.map(\.id.uuidString)),
+                    id: StableID.make(["note", "unknownwarmth"] + unknownWarmth.map(\.id.uuidString)),
                     kind: .weather,
-                    text: "Lumii does not know how warm \(unknownWarmth.map(\.name).joined(separator: " or ")) is yet.",
+                    text: "lumii does not know how warm \(unknownWarmth.map(\.name).joined(separator: " or ")) is yet.",
                     confidence: .unknown
                 )
             )
@@ -195,9 +195,9 @@ extension StyleRecommendationEngine {
                     else { continue }
                     notes.append(
                         PracticalNote(
-                            id: StableID.make("note", "fitNote", note.id.uuidString),
+                            id: StableID.make("note", "fitnote", note.id.uuidString),
                             kind: .comfort,
-                            text: "You said about \(entry.item.name): \u{201C}\(note.wording.originalText)\u{201D}",
+                            text: "you said about \(entry.item.name): \u{201C}\(note.wording.originalText)\u{201D}",
                             confidence: .certain,
                             layerID: entry.slot.id
                         )
@@ -394,7 +394,7 @@ extension StyleRecommendationEngine {
         case .effort:
             return improves ? "less to deal with afterwards" : "more to deal with afterwards"
         case .learnedFeedback:
-            return improves ? "one you told Lumii worked" : "one you told Lumii did not work"
+            return improves ? "one you told lumii worked" : "one you told lumii did not work"
         case .formula:
             return improves ? "closer to your saved formula" : "away from your saved formula"
         case .roleFit, .multiRole, .sessionOverride:

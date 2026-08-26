@@ -28,8 +28,8 @@ public enum AttributeProvenance: String, Sendable, Codable, CaseIterable, Hashab
     public var explanation: String {
         switch self {
         case .retailerProvided: "from the product listing"
-        case .imageInferred: "Lumii's guess from the photo"
-        case .textInferred: "Lumii read this from what you wrote"
+        case .imageInferred: "lumii's guess from the photo"
+        case .textInferred: "lumii read this from what you wrote"
         case .userConfirmed: "you confirmed this"
         case .unknown: "not known yet"
         }

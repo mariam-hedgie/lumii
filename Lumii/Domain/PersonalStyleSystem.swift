@@ -417,9 +417,9 @@ public struct PersonalStyleSystem: Sendable, Equatable, Codable, Hashable {
     /// Plain-language sentence naming which parts of the system drove a look.
     public func explanation(for directionIDs: [UUID]) -> String {
         let names = directionIDs.compactMap { id in directions.first { $0.id == id }?.name }
-        guard !names.isEmpty else { return "This follows your saved formula." }
-        if names.count == 1 { return "This leans on your \(names[0]) direction." }
-        return "This mixes your \(names.dropLast().joined(separator: ", ")) and \(names[names.count - 1]) directions."
+        guard !names.isEmpty else { return "this follows your saved formula." }
+        if names.count == 1 { return "this leans on your \(names[0]) direction." }
+        return "this mixes your \(names.dropLast().joined(separator: ", ")) and \(names[names.count - 1]) directions."
     }
 
     // MARK: Editing

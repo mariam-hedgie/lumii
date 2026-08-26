@@ -286,7 +286,7 @@ final class StyleRecommendationEngineTests: XCTestCase {
         let swap = topLayer.flatMap { releasedLook?.alternatives(forLayerID: $0.id) }?.options.first
         XCTAssertEqual(swap?.item.name, "Cotton tee")
         XCTAssertEqual(swap?.kind, .learnedFeedback)
-        XCTAssertEqual(swap?.reason, "one you told Lumii did not work")
+        XCTAssertEqual(swap?.reason, "one you told lumii did not work")
     }
 
     func testAnExplicitExceptionIsNoMoreUsableThanSilence() {
@@ -436,7 +436,7 @@ final class StyleRecommendationEngineTests: XCTestCase {
             return XCTFail("The only bottom is in the laundry.")
         }
         let bottomGap = gaps.first { $0.slot == .mainGarment }
-        XCTAssertEqual(bottomGap?.request, "This look needs the bottom. Your Wide trousers would do it, but it is in the laundry.")
+        XCTAssertEqual(bottomGap?.request, "this look needs the bottom. your Wide trousers would do it, but it is in the laundry.")
     }
 
     func testAnEmptyClosetDoesNotCrashAndSaysWhatIsNeeded() {
