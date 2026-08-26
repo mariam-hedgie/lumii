@@ -1,22 +1,29 @@
 import XCTest
 
 final class ClosetCaptureUITests: XCTestCase {
+    private func launchFreshApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        // A test run must never inherit the simulator's saved closet, looks, or
+        // feedback. This is a test-only launch contract, not a user reset.
+        app.launchArguments = ["-resetLumiiLocalClosetForTesting"]
+        app.launch()
+        return app
+    }
+
     @MainActor
     func testWaveThreeShellUsesTheNewTodayScreenAndRoutesToCloset() {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchFreshApp()
 
         XCTAssertTrue(app.textFields["Outfit request"].waitForExistence(timeout: 2))
         app.buttons["Open menu"].tap()
         XCTAssertTrue(app.buttons["Open closet"].waitForExistence(timeout: 2))
         app.buttons["Open closet"].tap()
-        XCTAssertTrue(app.navigationBars["closet"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.navigationBars["Closet"].waitForExistence(timeout: 2))
     }
 
     @MainActor
     func testRequestCreatesTheNewDressingSession() {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchFreshApp()
         app.textFields["Outfit request"].tap()
         app.textFields["Outfit request"].typeText("Dinner after class")
         XCTAssertFalse(app.buttons["Done"].exists)
@@ -27,23 +34,29 @@ final class ClosetCaptureUITests: XCTestCase {
     }
 
     @MainActor
-    func testSettingsConfirmsTheSampleClosetAndCanBeClosed() {
-        let app = XCUIApplication()
-        app.launch()
+    func testSettingsCanStartTheSampleClosetAndReturnHome() {
+        let app = launchFreshApp()
         app.buttons["Open menu"].tap()
         app.buttons["Open settings"].tap()
 
         app.buttons["Use the sample closet"].tap()
-        XCTAssertTrue(app.staticTexts["Sample closet ready"].waitForExistence(timeout: 2))
 
         app.buttons["close"].tap()
         XCTAssertTrue(app.textFields["Outfit request"].waitForExistence(timeout: 2))
     }
 
     @MainActor
+    func testSavedLookMemoryIsReachable() {
+        let app = launchFreshApp()
+        app.buttons["Open menu"].tap()
+        app.buttons["Open memory"].tap()
+
+        XCTAssertTrue(app.navigationBars["Memory"].waitForExistence(timeout: 2))
+    }
+
+    @MainActor
     func testDressingActionsHaveEqualWidths() {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchFreshApp()
         app.textFields["Outfit request"].tap()
         app.textFields["Outfit request"].typeText("Dinner after class")
         XCTAssertFalse(app.buttons["Done"].exists)

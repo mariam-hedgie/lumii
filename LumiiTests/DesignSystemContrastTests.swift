@@ -230,11 +230,9 @@ final class LumiiTypeScaleTests: XCTestCase {
         }
     }
 
-    func testDisplayAndTitleUseTheSerifFaceAndEverythingElseUsesSans() {
-        XCTAssertEqual(LumiiTypeStyle.display.design, .serif)
-        XCTAssertEqual(LumiiTypeStyle.title.design, .serif)
-        for style in [LumiiTypeStyle.headline, .body, .callout, .caption, .eyebrow] {
-            XCTAssertEqual(style.design, .default, "\(style.rawValue) should use the sans face")
+    func testEveryStyleUsesTheConfirmedRoundedFace() {
+        for style in LumiiTypeStyle.allCases {
+            XCTAssertEqual(style.design, .rounded, "\(style.rawValue) should use Lumii's one rounded type family")
         }
     }
 

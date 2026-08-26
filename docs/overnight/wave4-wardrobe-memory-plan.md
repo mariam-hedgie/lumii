@@ -1,32 +1,54 @@
-# Wave 4 plan — wardrobe memory
+# Wave 4 handoff — wardrobe memory
 
-Base: `mariam/wave4-wardrobe-memory` at `ad2dd1e`.
+## Verified base and boundaries
 
-## Boundaries
+This branch, `mariam/wave4-wardrobe-memory`, was created from published Wave 3
+commit `8f2cb12` on `mariam/wave3-closet-polish`. It is pushed to the personal
+`origin` remote and has not been merged into `main`.
 
-All records stay local. This wave excludes weather, calendar, location,
-accounts, cloud/sync, retailers, body/face/pose data, intimate-fit data, and
-virtual try-on.
+All Wave 4 data stays local. This wave excludes weather, calendar, location,
+accounts, cloud/sync, retailer connections, personal body/face/pose data,
+intimate-fit data, and virtual try-on.
 
-## Remaining user journeys
+## Delivered journeys
 
-1. A person can revisit saved looks in chronological order.
-2. From a saved look, they can explicitly say worn or not worn and optionally
-   add comfort, confidence, temperature, movement, support, coverage, a note,
-   and permission to learn.
-3. Only an explicit worn action increments item wear memory; feedback without
-   permission stays available for reflection but is excluded from learning.
+1. A person can deliberately mark a closet item as a favourite, record a wear,
+   and confirm seasons. Missing legacy data remains false, zero, nil, and empty
+   rather than inferred.
+2. A person can sort or filter the actual closet by favourites, confirmed
+   season, most/least/recently worn, without invented colour or subcategory
+   fields.
+3. A person can see saved looks newest first and explicitly record whether a
+   saved look was worn, optional outcome detail, and whether Lumii may learn.
+   A saved look alone is never assumed worn.
+4. The user can reach Memory from the navigation menu. Feedback and local
+   wardrobe state use protected, atomic local JSON; only an explicit worn
+   reflection increments wear memory.
 
-## TDD milestones
+## TDD milestones and commits
 
-1. Add RED tests for saved-look feedback persistence and explicit wear-memory
-   updates, then implement a local atomic snapshot store and migration.
-2. Add RED tests for chronological history and feedback selection, then build
-   the Memory screen and reachable navigation.
-3. Run focused unit tests, UI tests, complete suite/coverage, accessibility
-   checks, and `git diff --check`; record actual outcomes here.
+| Milestone | RED checkpoint | GREEN checkpoint |
+| --- | --- | --- |
+| Truthful local closet memory | `a166650` | `8cf30cc` |
+| Explicit memory controls | `3953032` | `ad2dd1e` |
+| Local feedback persistence | `b20c01c` | `0193593` |
+| Saved-look history and Memory navigation | `ac80dfe` | `1d9a0d9` |
+| Indeterminate capture refusal and final gate repair | Existing failing capture fixture run on 2026-08-26 | pending final commit |
 
-## Commit plan
+## Validation completed on 2026-08-26
 
-Keep RED and GREEN commits separately, push each validated milestone to
-`origin/mariam/wave4-wardrobe-memory`, and do not merge into `main`.
+- Targeted capture repair: 17 tests passed, 0 failed (`CaptureQualityTests` and
+  the two previously failing `ClosetCaptureModelTests`).
+- Full unit target: 390 tests passed, 0 failed, 0 skipped on iPhone 17 Pro / iOS
+  Simulator 26.5.
+- Full UI target: 5 tests passed, 0 failed, 0 skipped on the same Simulator.
+- `git diff --check` passed.
+
+The all-scheme invocation did not leave a valid result bundle before the
+separate target runs; do not cite it as a green aggregate gate. The complete
+unit and UI targets above are the valid final gate.
+
+## Next safe step
+
+Commit and push the final capture-quality/test-isolation checkpoint, then begin
+the next substantial wave only with a new written plan under `docs/overnight/`.

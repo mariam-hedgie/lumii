@@ -57,7 +57,7 @@ public struct SettingsView: View {
                     sampleStatus = "Sample closet ready"
                 }
                 if let sampleStatus {
-                    Label(sampleStatus, systemImage: "checkmark.circle.fill")
+                    Text(sampleStatus)
                         .foregroundStyle(.green)
                         .accessibilityIdentifier("Sample closet ready")
                 }

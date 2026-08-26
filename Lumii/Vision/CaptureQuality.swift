@@ -121,16 +121,22 @@ public struct CaptureQualityAssessment: Sendable, Equatable {
     /// The strongest confidence any proposal from this photo may carry.
     /// Never `.certain`: that belongs to the user alone.
     public var confidenceCeiling: Confidence {
+        // A nearly uniform frame has no observable garment detail. Even if its
+        // exposure multiplier happens to yield a numerical score, it cannot
+        // support a colour or name proposal.
+        if sharpness == .undetermined { return .unknown }
         switch score {
-        case 0.8...: .high
-        case 0.55..<0.8: .medium
-        case 0.25..<0.55: .low
-        default: .unknown
+        case 0.8...: return .high
+        case 0.55..<0.8: return .medium
+        case 0.25..<0.55: return .low
+        default: return .unknown
         }
     }
 
     /// Below this, Lumii declines to propose rather than guessing loudly.
-    public var isUsable: Bool { score >= 0.2 }
+    public var isUsable: Bool {
+        sharpness != .undetermined && score >= 0.2
+    }
 
     /// One sentence for a review card.
     public var summary: String {

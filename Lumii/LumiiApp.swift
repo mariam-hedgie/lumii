@@ -2,7 +2,14 @@ import SwiftUI
 
 @main
 struct LumiiApp: App {
-    @State private var model = LumiiAppModel.live()
+    @State private var model = LumiiApp.makeInitialModel()
+
+    private static func makeInitialModel() -> LumiiAppModel {
+        if ProcessInfo.processInfo.arguments.contains("-resetLumiiLocalClosetForTesting") {
+            return .preview()
+        }
+        return .live()
+    }
 
     var body: some Scene {
         WindowGroup {
