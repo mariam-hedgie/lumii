@@ -18,3 +18,19 @@ public protocol ClosetStoring: Sendable {
 public protocol OutfitStoring: Sendable {
     func save(_ outfit: SavedOutfit) throws
 }
+
+/// Where the person's editable style system is kept.
+///
+/// It has existed as a type since Wave 1 and been read by the engine ever
+/// since, but nothing ever wrote it down, so every launch started from an
+/// empty one. A style system that resets is a data model rather than a feature.
+///
+/// `load()` distinguishes two things a naive implementation conflates: a store
+/// with **nothing in it**, which is an ordinary first launch and returns an
+/// empty system, and a store that **cannot be read**, which throws — because
+/// silently handing back an empty system in that case discards somebody's work
+/// and tells them it went fine.
+public protocol StyleSystemStoring: Sendable {
+    func load() throws -> PersonalStyleSystem
+    func save(_ system: PersonalStyleSystem) throws
+}

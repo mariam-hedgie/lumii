@@ -87,3 +87,59 @@ public struct LocalOutfitRepository: OutfitStoring {
         fileURL.deletingLastPathComponent().appendingPathComponent("outfit-feedback.json")
     }
 }
+
+/// The style system on disk, in the app's own container.
+public struct LocalStyleSystemRepository: StyleSystemStoring {
+    private let fileURL: URL
+
+    public init(fileURL: URL) {
+        self.fileURL = fileURL
+    }
+
+    public static func applicationDefault(fileManager: FileManager = .default) -> LocalStyleSystemRepository {
+        let directory = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Lumii", isDirectory: true)
+        return LocalStyleSystemRepository(fileURL: directory.appendingPathComponent("style-system.json"))
+    }
+
+    public func load() throws -> PersonalStyleSystem {
+        // Never written is not the same as unreadable. The first is a first
+        // launch; the second is somebody's work, and it must not be swallowed.
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            return PersonalStyleSystem()
+        }
+        let data = try Data(contentsOf: fileURL)
+        guard !data.isEmpty else { return PersonalStyleSystem() }
+        return try JSONDecoder().decode(PersonalStyleSystem.self, from: data)
+    }
+
+    public func save(_ system: PersonalStyleSystem) throws {
+        try FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        let data = try JSONEncoder().encode(system)
+        try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+    }
+}
+
+/// A style-system store that never touches disk. Previews and tests.
+public struct InMemoryStyleSystemStore: StyleSystemStoring {
+    private final class Box: @unchecked Sendable {
+        var system = PersonalStyleSystem()
+    }
+
+    private let box = Box()
+    private let lock = NSLock()
+
+    public init(system: PersonalStyleSystem = PersonalStyleSystem()) {
+        box.system = system
+    }
+
+    public func load() throws -> PersonalStyleSystem {
+        lock.withLock { box.system }
+    }
+
+    public func save(_ system: PersonalStyleSystem) throws {
+        lock.withLock { box.system = system }
+    }
+}

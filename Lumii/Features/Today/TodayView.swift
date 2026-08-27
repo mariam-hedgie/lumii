@@ -361,6 +361,7 @@ public struct TodayView: View {
             engine: model.engine,
             closet: model.closet,
             profile: model.styleSystem,
+            session: model.session,
             feedback: model.feedback
         )
     }

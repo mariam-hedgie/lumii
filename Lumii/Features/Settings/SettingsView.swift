@@ -43,6 +43,19 @@ public struct SettingsView: View {
 
     public init() {}
 
+    /// How many things are set aside just for today.
+    private var activeOverrideCount: Int {
+        app.styleEditor.session.activeOverrides(at: Date()).count
+    }
+
+    /// Says it out loud on the settings screen, because an override somebody
+    /// set this morning and forgot is an override that looks like Lumii
+    /// behaving oddly.
+    private var setAsideSentence: String {
+        let count = activeOverrideCount
+        return "\(count) \(count == 1 ? "thing is" : "things are") set aside for today. \(count == 1 ? "it comes" : "they come") back by \(count == 1 ? "itself" : "themselves") tomorrow."
+    }
+
     public var body: some View {
         Form {
             Section("appearance") {
@@ -55,6 +68,27 @@ public struct SettingsView: View {
                     get: { app.theme.accent }, set: { app.theme.accent = $0 }
                 )) {
                     ForEach(LumiiAccent.allCases) { Text($0.displayName).tag($0) }
+                }
+            }
+            .listRowBackground(theme.raised)
+
+            // The style system sits above data and sample controls because it
+            // is the only section here that is *about the person* rather than
+            // about the app. Everything below it is housekeeping.
+            Section("your style") {
+                Text("the mix of directions you actually hold, and what you know about fit — in your own words. lumii keeps several at once rather than giving you one label.")
+                    .lumiiFont(.caption)
+                    .foregroundStyle(theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                NavigationLink("edit your style system") {
+                    StyleSystemView()
+                }
+                .accessibilityIdentifier("Edit style system")
+                if activeOverrideCount > 0 {
+                    Text(setAsideSentence)
+                        .lumiiFont(.caption)
+                        .foregroundStyle(theme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .listRowBackground(theme.raised)

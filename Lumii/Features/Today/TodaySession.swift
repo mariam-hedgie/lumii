@@ -21,6 +21,8 @@ public final class TodaySession {
         public var engine: StyleRecommendationEngine
         public var closet: [ClosetItem]
         public var profile: PersonalStyleSystem
+        /// What the person has set aside just for today.
+        public var session: SessionContext
         public var feedback: FeedbackLedger
         public var now: Date
 
@@ -29,6 +31,7 @@ public final class TodaySession {
             engine: StyleRecommendationEngine,
             closet: [ClosetItem],
             profile: PersonalStyleSystem = PersonalStyleSystem(),
+            session: SessionContext = SessionContext(),
             feedback: FeedbackLedger = FeedbackLedger(),
             now: Date = Date()
         ) {
@@ -36,6 +39,7 @@ public final class TodaySession {
             self.engine = engine
             self.closet = closet
             self.profile = profile
+            self.session = session
             self.feedback = feedback
             self.now = now
         }
@@ -139,6 +143,15 @@ public final class TodaySession {
     public private(set) var phase: Phase = .resting
     /// The reading behind the current look, with every chip still editable.
     public private(set) var understanding: StyleUnderstanding?
+
+    /// The request the engine was actually given, last time it was asked.
+    ///
+    /// Not the same thing as `understanding`: the request is built from the
+    /// understanding and *then* has today's overrides attached, so the two can
+    /// disagree — and the gap between them is exactly where "not today" gets
+    /// silently dropped. Recording what was handed over is what makes that
+    /// checkable from outside.
+    public private(set) var lastRequest: StyleRequest?
     public private(set) var recommendation: StyledRecommendation?
     public private(set) var preview: Preview?
     /// A saved-reference formula being tried on. It remains separate from a
@@ -332,7 +345,12 @@ public final class TodaySession {
     /// Re-asks the engine with the chips as they now stand.
     private func recommend(using dependencies: Dependencies) {
         guard let understanding else { return }
-        let request = understanding.styleRequest(now: dependencies.now)
+        var request = understanding.styleRequest(now: dependencies.now)
+        // Today's overrides ride in on the request, which is where the engine
+        // reads them from. Without this the "not today" a person set in their
+        // style settings would be edited into a model nothing consults.
+        request.sessionContext = dependencies.session
+        lastRequest = request
         let context = RecommendationContext(
             closet: dependencies.closet,
             request: request,

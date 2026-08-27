@@ -33,8 +33,18 @@ public final class LumiiAppModel {
     /// Reference images and the lookbooks they are filed in.
     public private(set) var lookbooks: [Lookbook] = []
     public private(set) var references: [StyleReference] = []
-    /// The user's editable style system.
-    public var styleSystem = PersonalStyleSystem()
+    /// The user's editable style system, and today's overrides.
+    ///
+    /// One writer, like the closet. The editor owns the writes and the
+    /// persistence; everything else reads `styleSystem` and `session` through
+    /// it, so a direction set aside for today is set aside everywhere at once.
+    public let styleEditor: StyleSystemEditor
+
+    /// The style system as it stands, for the engine.
+    public var styleSystem: PersonalStyleSystem { styleEditor.system }
+
+    /// What the person has set aside just for today.
+    public var session: SessionContext { styleEditor.session }
     /// Wear feedback. Only what the user released is ever readable as signal.
     public private(set) var feedback = FeedbackLedger()
 
@@ -71,7 +81,8 @@ public final class LumiiAppModel {
         theme: LumiiThemeController,
         intelligence: any StyleIntelligence,
         engine: StyleRecommendationEngine = StyleRecommendationEngine(),
-        media: (any GarmentMediaStoring)? = nil
+        media: (any GarmentMediaStoring)? = nil,
+        styleSystemStore: (any StyleSystemStoring)? = nil
     ) {
         self.closetStore = closetStore
         self.outfitStore = outfitStore
@@ -79,6 +90,7 @@ public final class LumiiAppModel {
         self.intelligence = intelligence
         self.engine = engine
         self.media = media
+        self.styleEditor = StyleSystemEditor(store: styleSystemStore)
     }
 
     /// The real app: on-disk repositories, the user's saved preferences, and
@@ -89,7 +101,8 @@ public final class LumiiAppModel {
             outfitStore: LocalOutfitRepository.applicationDefault(),
             theme: LumiiThemeController(),
             intelligence: ComposedStyleIntelligence.onDevice(),
-            media: LocalMediaStore.garments()
+            media: LocalMediaStore.garments(),
+            styleSystemStore: LocalStyleSystemRepository.applicationDefault()
         )
     }
 
@@ -97,7 +110,8 @@ public final class LumiiAppModel {
     /// nothing in the user's real preferences.
     public static func preview(
         closet: [ClosetItem] = LumiiSampleCloset.items,
-        media: (any GarmentMediaStoring)? = nil
+        media: (any GarmentMediaStoring)? = nil,
+        styleSystemStore: (any StyleSystemStoring)? = nil
     ) -> LumiiAppModel {
         let model = LumiiAppModel(
             closetStore: InMemoryClosetStore(items: closet),
@@ -107,7 +121,8 @@ public final class LumiiAppModel {
             ),
             theme: .ephemeral(),
             intelligence: DeterministicStyleIntelligence(),
-            media: media
+            media: media,
+            styleSystemStore: styleSystemStore
         )
         model.closet = closet
         return model

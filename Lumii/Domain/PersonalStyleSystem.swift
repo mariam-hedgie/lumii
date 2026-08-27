@@ -153,6 +153,28 @@ public enum FitSubject: String, Sendable, CaseIterable, Codable, Hashable {
     case coverage
     case garmentBehaviour
     case fabricFeel
+
+    /// Every one of these is a property of a **garment**, and the wording keeps
+    /// it that way. "inseam" is how long the leg of a trouser is, not a
+    /// measurement of anybody; "support" is what a garment provides, not a
+    /// judgement about a body. A fit rule is an opinion somebody holds about
+    /// clothes.
+    public var displayName: String {
+        switch self {
+        case .rise: "rise"
+        case .inseam: "leg length"
+        case .waistPlacement: "where the waist sits"
+        case .topLength: "how long a top is"
+        case .neckline: "neckline"
+        case .volume: "volume"
+        case .structure: "structure"
+        case .braCompatibility: "what it needs underneath"
+        case .support: "support"
+        case .coverage: "coverage"
+        case .garmentBehaviour: "how it behaves"
+        case .fabricFeel: "how the fabric feels"
+        }
+    }
 }
 
 /// One editable rule about shape and fit.
