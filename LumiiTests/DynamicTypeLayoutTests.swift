@@ -161,4 +161,111 @@ final class DynamicTypeLayoutTests: XCTestCase {
             )
         }
     }
+
+    // MARK: - The dock, in each of the states it swaps through
+
+    /// The screens above are measured at rest. The dressing session's dock is
+    /// not a screen — it is four layouts that replace each other in the same
+    /// strip above the composer, and none of them exists until a person has
+    /// asked for a look and tapped a piece.
+    ///
+    /// Measuring only the resting screens is exactly how the swap tray reached
+    /// AX5 with every garment truncated to an ellipsis and its rows drawn on
+    /// top of one another. The tray is the one place Lumii asks someone to
+    /// choose between garments by name, and it was offering a choice between
+    /// two ellipses.
+    ///
+    /// **Each state is measured at the moment it exists.** An earlier attempt
+    /// built all four views into an array first and measured them afterwards;
+    /// they all captured the same `TodaySession` by reference, so by the time
+    /// anything was measured every one of them rendered the final state and all
+    /// four returned an identical number. That looked like the content-size
+    /// trait failing to propagate. It was not — the trait propagates fine, as
+    /// the numbers below show.
+    private func withEachDockState(
+        _ inspect: (String, AnyView) throws -> Void
+    ) async throws {
+        let model = LumiiAppModel.preview()
+        model.loadIfNeeded()
+
+        let session = TodaySession()
+        await session.submit(
+            "dinner after class",
+            using: TodaySession.Dependencies(
+                intelligence: DeterministicStyleIntelligence(),
+                engine: StyleRecommendationEngine(),
+                closet: LumiiSampleCloset.items
+            )
+        )
+        let layerID = try XCTUnwrap(session.mostChangeableLayerID, "the sample closet offers no swappable layer")
+
+        func dock() -> AnyView {
+            AnyView(
+                TodayActionDock(session: session, onKeep: {}, onChangeAPiece: {})
+                    .environment(model)
+                    .lumiiTheme(model.theme)
+                    .padding(.horizontal, LumiiSpace.screenMargin)
+            )
+        }
+
+        try inspect("dock — look actions", dock())
+        session.inspect(layerID: layerID)
+        try inspect("dock — quick strip", dock())
+        session.openSwapTray(forLayerID: layerID)
+        try inspect("dock — swap tray", dock())
+        if let option = session.swapOptions(forLayerID: layerID).first {
+            _ = session.startPreview(of: option, forLayerID: layerID)
+            try inspect("dock — preview", dock())
+        }
+    }
+
+    /// The composer sits below the dock and is always on screen. Measured from
+    /// the AX5 review screenshots, it occupies roughly 160pt with its padding.
+    /// A dock taller than what is left is a dock the safe-area inset will
+    /// compress — and compression is not clipping: frames shrink while the text
+    /// inside keeps drawing at full size, so labels spill outside their own
+    /// buttons and onto each other. That is the exact failure this guards.
+    private var roomTheDockCanHave: CGFloat { phoneHeight - 160 }
+
+    func testEveryDockStateFitsTheRoomItIsGivenAtAX5() async throws {
+        try await withEachDockState { name, state in
+            let measured = self.layout(state, at: self.ax5)
+            XCTAssertLessThanOrEqual(
+                measured.required.width, self.phoneWidth + 0.5,
+                "\(name) asks for \(measured.required.width)pt of width at AX5"
+            )
+            XCTAssertLessThanOrEqual(
+                measured.required.height, self.roomTheDockCanHave,
+                """
+                \(name) needs \(Int(measured.required.height))pt of height at AX5 but only \
+                \(Int(self.roomTheDockCanHave))pt is left above the composer, so the inset \
+                will compress it and its labels will spill out of their buttons
+                """
+            )
+        }
+    }
+
+    func testNothingInTheDockIsLaidOutBeyondTheEdgeOfThePhoneAtAX5() async throws {
+        try await withEachDockState { name, state in
+            let measured = self.layout(state, at: self.ax5)
+            XCTAssertTrue(
+                measured.overflowing.isEmpty,
+                "\(name) lays views out past the edge at AX5: \(measured.overflowing)"
+            )
+        }
+    }
+
+    /// Proof that the harness is measuring the app and not itself: if the dock
+    /// did not respond to type size, the bound above would pass for the wrong
+    /// reason and guard nothing.
+    func testTheDockActuallyGrowsWithTypeSize() async throws {
+        try await withEachDockState { name, state in
+            let standard = self.layout(state, at: .large)
+            let large = self.layout(state, at: self.ax5)
+            XCTAssertGreaterThan(
+                large.required.height, standard.required.height,
+                "\(name) is the same height at AX5 as at the default size, so its type is not scaling"
+            )
+        }
+    }
 }

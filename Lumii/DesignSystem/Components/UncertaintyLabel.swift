@@ -75,6 +75,7 @@ public enum LumiiClaimSource: Sendable, Hashable {
 /// composed answer rather than an empty field or a dash.
 public struct UncertaintyLabel: View {
     @Environment(\.lumiiTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public enum Layout: Sendable, Hashable {
         /// Claim above, provenance beneath. The default.
@@ -195,11 +196,18 @@ public struct UncertaintyLabel: View {
                     claimText
                         .lumiiFont(.callout)
                         .foregroundStyle(claimColour)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                // One line normally: inline uncertainty is a footnote and should
+                // stay a footnote. At accessibility sizes one line becomes
+                // "likely · White…", which turns the provenance — the whole
+                // point of the label — into an ellipsis. Where Lumii says how
+                // sure it is and why, it has to finish the sentence.
                 Text(confidence.displayName + " · " + source.phrase)
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
             }
         }
     }
