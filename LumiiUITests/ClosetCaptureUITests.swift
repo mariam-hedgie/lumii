@@ -58,7 +58,20 @@ final class ClosetCaptureUITests: XCTestCase {
         // synthesized mid-animation is swallowed, which is what made this
         // assertion look flaky — the assertion was right and the timing was
         // wrong, so the wait is the fix, not deleting the check.
+        //
+        // Then scroll to it. Wave 6 added a "your style" section above the
+        // data and sample ones, which pushed this control below the fold — and
+        // a SwiftUI `Form` is a collection view that does not build rows it has
+        // not shown, so the element genuinely does not exist until it is
+        // scrolled to. Ordinary scrolling, not a defect, but the test has to do
+        // it; the same is true of the menu in `AppearanceReviewTests`.
+        //
+        // The assertion itself is untouched. Reaching a control that moved is
+        // not the same as lowering the bar for it.
         let startSample = app.buttons["use the sample closet"]
+        for _ in 0..<4 where !startSample.exists {
+            app.swipeUp()
+        }
         XCTAssertTrue(startSample.waitForExistence(timeout: 5))
         XCTAssertTrue(startSample.waitForHittable(timeout: 5))
         startSample.tap()

@@ -63,10 +63,20 @@ Also closed inside Wave 5, having been proposed for Wave 6:
 | W6-B | AX5 dock coverage gap | DONE — the earlier "trait does not propagate" diagnosis was wrong; see the handoff |
 | W6-C | Dark-mode closet search field | DONE — `LumiiSearchField`; it failed a Wave 5 acceptance criterion so it belonged here |
 
-## Wave 6 — proposed, not started
+## Wave 6 — DONE 2026-08-26
 
-Needs a written plan in `docs/overnight/wave6-plan.md` before any code, per
-`WAVE_WORKFLOW.md`.
+Planned in `docs/overnight/wave6-plan.md`; full record in
+`docs/overnight/handoff-2026-08-26-2300.md`.
+
+| ID | Task | Status |
+|---|---|---|
+| W6-A | **Typeface: Fraunces + Nunito.** DONE — five static cuts in `Lumii/DesignSystem/Fonts/`, registered at launch with `CTFontManagerRegisterGraphicsFont`, `LumiiTypography` the only file that resolves a face, source lint holding it. `CLAUDE.md`, `ui-direction.md`, `product-decisions.md` updated. Screenshots in `docs/overnight/review/wave6/`. Two defects found and fixed: the AX5 quick strip at 751.7pt against a 714pt budget, and the nav bar still speaking San Francisco. `1468a18` |
+| W6-B | **Image-led navigation.** DONE — and the premise needed correcting first: no piece in Lumii had ever carried a photograph. `LocalMediaStore` with separate garment and reference directories, capture files the photo, removal deletes it. `ClosetTileArt` + `ClosetGallery`, one column at AX5. Lookbooks rebuilt off the stock `List`. `defe85c` |
+| W6-C | **Stage 2.** DONE — `OutfitPreMortem` (six concerns, honest unknowns) in `dbd7f2f`; `StyleSystemEditor` + `StyleSystemView` + persistence + session overrides in `29a93d0`. |
+| W6-D | **Weather behind a fixture.** DONE — `WeatherProviding`, `FixtureWeatherProvider`, `DayWeatherReasoner`. Live weather still parked. `dbd7f2f` |
+| W6-E | **Privacy sweep as a standing gate item.** DONE — `LumiiTests/PrivacyBoundaryTests.swift`, 13 tests, watched catching a planted violation. `dbd7f2f` |
+
+### Superseded — the original Wave 6 proposal
 
 | ID | Task | Status |
 |---|---|---|
@@ -303,3 +313,55 @@ hard "no"s in the current non-negotiables, which were deliberately *not*
 softened. The two answers that change what gets built first: whether the free
 tier stays fully local and account-free, and whether the $0.99 buys publishing,
 viewing, or both.
+
+---
+
+## Wave 6 complete — 2026-08-26 23:00
+
+Full record in `docs/overnight/handoff-2026-08-26-2300.md`. Planned first in
+`docs/overnight/wave6-plan.md`, per `WAVE_WORKFLOW.md`.
+
+**Lumii has a face.** Fraunces on display and title, Nunito on everything read,
+five static cuts registered at launch, and `LumiiTypography` as the only file in
+the app that resolves a face — held by a source lint, not by habit. It survived
+the real screens; 22 screenshots in `docs/overnight/review/wave6/`.
+
+**The closet can be browsed by photograph** — which first required noticing that
+no piece in Lumii had ever *had* a photograph. `ClosetItemDraft.images` was never
+written to, so capture read the colour off a photo and let the photo go. There is
+now a garment media store, capture files the picture, and deleting a piece
+deletes its files.
+
+**Stage 2 landed**: the outfit failure pre-mortem, and an editable personal style
+system with session overrides that expire by themselves. **Weather** reasons over
+a whole day behind a fixture provider, with live weather still parked.
+
+**The privacy sweep stopped being a ritual.** Wave 5 ran it as greps pasted into
+a handoff; it is now 13 tests on every gate, watched catching a planted violation.
+
+Gate: **529 unit tests, 0 failures, 0 skipped; 8 UI tests, 1 skipped, 0 failures;
+59.06% app coverage; `git diff --check` clean; `project.pbxproj` unmodified.**
+
+Coverage fell 1.3 points while gaining 100 tests — ~2,700 new lines, the largest
+being a SwiftUI screen unit tests do not execute. Every reasoning layer held or
+improved.
+
+---
+
+## Wave 7 — proposed
+
+Needs a written plan in `docs/overnight/wave7-plan.md` before any code, per
+`WAVE_WORKFLOW.md`.
+
+The through-line: **Wave 6 built two complete reasoning features nobody can
+see.** Wave 5's lesson was that written, tested, and unseen is not done.
+
+| ID | Task | Status |
+|---|---|---|
+| W7-A | **Surface the pre-mortem in the dressing session.** `OutfitPreMortem` is complete and tested in `Domain/` with no view. Put `headline(_:)` on the look — one line, only when there is something worth knowing, never a warning on every outfit — with the full six concerns behind a tap. Unknowns must read as context, not as failures, and each must show its `whatWouldSettleIt`. Peak–end rule: this lands right beside the outfit reveal, so it must not turn the peak into a scolding. | TODO |
+| W7-B | **Surface the day's weather.** `DayWeatherReasoner` produces a transition line and one thing to bring. Today at rest is deliberately almost empty (`ui-direction.md`), so this appears **only when material** — a day that does not change says nothing. Feed `DayPlan.withWeather(from:)` into the pre-mortem so the two agree. Needs a way for a person to say what the day is doing, since there is no live forecast and there must not be. | TODO |
+| W7-C | **An AX5 and VoiceOver pass over everything Wave 6 added.** Four new screens' worth of surface — the closet gallery, the style system editor, the rebuilt lookbooks, the pre-mortem and weather from W7-A/B — none of it observed at an accessibility size. Wave 6 captured at `content_size large` only. Run the harness at AX5 in both appearances and look. Wave 5 found its worst defect this way and no test saw it. | TODO |
+| W7-D | **Photograph a real garment end to end.** The media store, the capture wiring, and the gallery's photograph path are unit-tested but no actual photo has been through them on a device or simulator. Add one via the library picker, confirm it appears in the gallery, confirm deleting the piece removes the file. `GarmentImageIntake.fileExtension(for:)` is at 0% coverage for exactly this reason. | TODO |
+| W7-E | **Decide and apply the wordmark's face.** Mariam's call: **lumii** currently sets in Nunito because the serif is confined to display and title. It is the one word that is the brand. One-line change either way; it needs the decision, not the work. | TODO |
+| W7-F | **Close the `@AppStorage` leak in UI tests.** `-lumiiUseInMemoryStore` swaps the closet store but not `UserDefaults`, so `closet.browsing` persists between runs and the review harness is not reproducible from cold. A launch argument that promises a clean start should deliver one. | TODO |
+| W7-G | Re-run the privacy sweep (now automatic) and record it; refresh `current-build-status.md` and `delivery-roadmap.md` with measured numbers. | TODO |
