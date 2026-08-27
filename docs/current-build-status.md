@@ -1,59 +1,119 @@
 # Current build status and next steps
 
-## Status as of 2026-08-25
+## Status as of 2026-08-26 (end of Wave 5)
 
-Lumii is an early **local iPhone simulator prototype**. It is not yet an account-backed, cross-platform, cloud-AI, weather-aware, shopping, or virtual-try-on product. The full product vision remains authoritative in `product-vision.md`; this document separates what is verified now from the staged build plan.
+Lumii is a **local iPhone prototype**, running in the iOS Simulator. It is not
+an account-backed, cross-platform, cloud-AI, weather-aware, shopping, or
+virtual-try-on product. The full vision remains authoritative in
+`product-vision.md`, and the confirmed social direction is in
+`product-direction-social.md`; this document separates what is verified now
+from what is planned.
+
+Branch `mariam/wave4-wardrobe-memory`, not merged into `main`.
+
+## Verification evidence — observed, not asserted
+
+iPhone 17 Pro / iOS Simulator, Xcode 26.6, parallel testing disabled.
+
+| Check | Result |
+| --- | --- |
+| `LumiiTests` | **429 executed, 0 failures, 0 skipped** |
+| `LumiiUITests` | **8 executed, 1 skipped, 0 failures** |
+| App line coverage | **60.37%** (12089/20025) |
+| `LumiiTests` coverage | 96.44% |
+| `git diff --check` | clean |
+
+The one UI skip is `AppearanceReviewTests`, the screenshot review harness,
+gated behind `TEST_RUNNER_LUMII_REVIEW=1`. It is a review tool, not a gate —
+run it deliberately under a chosen appearance and content size.
+
+### Coverage by layer, and why the number is what it is
+
+| Layer | Coverage |
+| --- | --- |
+| `Vision/` | 89.7% |
+| `Intelligence/` | 89.6% |
+| `DesignSystem/` | 85.7% |
+| `Persistence/` | 77.3% |
+| `Domain/` | 75.2% |
+| `Features/` | **36.1%** |
+| root (`LumiiApp.swift`) | 19.0% |
+
+The reasoning layers — the parts that decide what to recommend and what a photo
+does or does not show — are well covered. `Features/` is SwiftUI view code that
+unit tests do not execute; it is exercised by the UI suite, which does not
+contribute line coverage. **Do not read 60.37% as "40% of the logic is
+untested."** Read it as: the logic is tested, the views are driven by 8 UI
+tests, and the gap between those two facts is where snapshot-free layout and
+accessibility tests now live (`DynamicTypeLayoutTests`, `AccessibilityLabelTests`).
+
+A previous version of this document recorded "26 passing tests and 93.60%
+coverage". Both figures were real when written and are now long out of date;
+the app has grown roughly tenfold since.
 
 ## Implemented and verified
 
-### Today and local closet
+**Today and the dressing session.** Resting home with one natural-language
+prompt and a single menu control. Deterministic complete-look recommendation
+over the dependency graph, honouring availability and required roles. Quick
+strip → swap tray → immediate preview → Keep/Undo. Reference paste from a
+saved idea, preview-only until Keep.
 
-- Minimal Today Home with one natural-language prompt and accessible menu control.
-- Deterministic complete-look recommendation from a fictional sample closet, respecting clean availability and required top/bottom/layer/shoes roles.
-- Ordinary local closet-item capture for name, category, availability, warmth, and original user note.
-- Original note preservation without silent translation or rewriting.
-- Local protected persistence for ordinary closet metadata and ordinary saved outfit snapshots.
-- Valid capture, visible personal-piece count, and local closet state surviving an app relaunch.
-- A recommended outfit can be saved to Today and confirms that it was saved.
-- Keyboard Done control and scrollable active-look screen so actions remain reachable on a phone.
-- Rebuilt app shell: the warm-editorial Today session is now the running app, with a secondary menu route to Closet, Lookbooks, Search, and Settings.
-- Reversible quick-strip outfit editing: ranked replacements preview before Keep, and Undo restores the prior look.
-- Ordinary garment capture with local camera/library paths, byte/type/pixel validation for file intake, decoded camera-pixel limits, reviewable derived attributes, and explicit local-only handling.
-- Local lookbooks with text references that preserve the original wording alongside editable derived ingredients; local search with visible filters; local appearance/accent Settings and an in-app design-system gallery.
-- Local wardrobe memory for explicit favourites, wear count, last-worn date, and user-confirmed season tags. Existing local JSON migrates to unknown/no-record memory safely; Closet exposes local sort and filter controls without fabricating sample history.
+**Closet.** Request-led garment capture from camera or library with byte, type
+and pixel validation; capture-quality scoring that caps downstream confidence;
+reviewable derived attributes with provenance; original note preserved
+verbatim. Local sort and filter that never fabricate history.
 
-### Current verification evidence
+**Memory.** Saved looks, and one reflection per look — the person's latest
+word, correctable. Wear counts follow corrections rather than accumulating.
+Explicit learning permission, structurally enforced.
 
-- The last complete regression/coverage run before the latest save-flow increment recorded **26 passing tests, 0 failures, 0 skips**, and **93.60% app line coverage** on iPhone 17 Pro / iOS Simulator 26.5.
-- The focused Save-to-Today UI regression passed after the save and scrollability repairs.
-- Focused Wave 3 unit/UI checks passed after wiring the new root. The full suite still needs an acceptance rerun; the current capture-quality fixture has five assertion failures to resolve or re-baseline before claiming a full green gate.
+**Search.** Literal filters plus natural-language retrieval with visible,
+editable constraints.
 
-See `docs/testing/closet-item-draft.tdd.md` for exact commands and evidence.
+**Settings.** Light/dark/system, eight accents, a `your data` section with
+explicit local JSON export, and sample-closet control.
+
+**Persistence.** Local, atomic, `.completeFileProtection` on every write.
+Deleting every piece stays deleted — the sample closet does not grow back.
+
+**Accessibility (Wave 5).** Dark mode, AX5 Dynamic Type and VoiceOver all
+observed rather than asserted, with screenshots. See
+`docs/overnight/handoff-2026-08-26-1800.md` for what that found.
 
 ## Explicitly not implemented
 
-- A saved-outfit history view and feedback persistence UI. The feedback domain and learning-permission boundary exist, but those records are not yet stored/reopened through a user-facing history view.
-- Live weather, calendar, notification, packing, beauty/hair/nails, Studio, body model, or personal virtual try-on.
-- Accounts, sync, backend, cloud AI, retailer/product ingestion, price monitoring, carts/wishlists, or purchase/return evidence.
-- iPad, Mac, Android, release, App Store, or Play Store delivery.
+- Live weather, calendar, notifications, packing, beauty/hair/nails, Studio,
+  body model, personal virtual try-on.
+- Accounts, sync, backend, cloud AI, retailer ingestion, price monitoring,
+  carts, purchase or return evidence.
+- **Anything social.** The direction is confirmed; nothing is built. See
+  `product-direction-social.md`.
+- iPad, Mac, Android, release or store delivery.
 
-## Privacy boundary in force
+## Privacy boundary in force — swept 2026-08-26
 
-Only ordinary garment metadata and fictional sample data belong in the current local slice. No personal body/face/pose photos, measurements, weight/fluctuation data, intimate-fit notes, calendar/location, retailer credentials, payment data, cloud synchronization, remote AI, or external retailer connection is accepted or transmitted.
+Verified by grep across `Lumii/` this wave, all clean:
 
-The temporary test reset is available only when the UI-test launch environment explicitly sets `LUMII_UI_TESTING=1`; a normal user has no reset route.
+- **No network.** No `URLSession`, `URLRequest`, `NWConnection`, `WKWebView`,
+  or `dataTask`. No `http(s)` literal outside documentation comments.
+- **No secrets.** No API key, token, bearer, or credential identifier.
+- **No analytics or telemetry.** No Firebase, Sentry, Crashlytics, os_log.
+- **No face, body, pose or person detection.** `Vision` is imported in exactly
+  one file and uses `GenerateForegroundInstanceMaskRequest` — foreground
+  subject segmentation, never a person request.
+- **No sensitive body fields.** No weight, measurement, or intimate-fit
+  property anywhere in `Domain/`.
+- **`Domain/` imports only Foundation**, across all 27 files, so it stays
+  portable for Android.
+- **No `print()`** left in shipping code.
 
-## Immediate next implementation sequence
+The UI-test launch argument is `-lumiiUseInMemoryStore`. It selects an
+in-memory store; it does not read, write, or delete a person's local files, and
+there is no reset route for a normal user.
 
-1. **Slice 1 acceptance gate.** Repair/re-baseline the capture-quality regression, run full unit/UI/coverage checks, collect light/dark screenshots, and complete the privacy/accessibility sweep.
-2. **Feedback and saved-history loop.** Add optional wore/not-worn, comfort, confidence, temperature, movement, support, coverage, note, and explicit learning-permission fields. Persist and restore the saved outfit plus feedback locally.
-3. **Reference paste in Today.** Connect the existing whole-formula/single-piece reference preview and Keep/Undo state machine to an active Today look.
+## Immediate next sequence
 
-## Steps after Slice 1
-
-1. Benchmark Flutter against the verified SwiftUI flow on iPhone, iPad, Mac, and Android before adopting a shared-client architecture.
-2. Add the encrypted sensitive local vault and consent/settings center before accepting personal photos, measurements, or intimate-fit data.
-3. Benchmark Supabase with fictional data for RLS, offline sync, conflict resolution, export, and deletion before creating a production project or customer account.
-4. Add permissioned weather/calendar plus structured AI interpretation with deterministic offline fallbacks.
-5. Benchmark realistic covered virtual try-on and supported retailer connectors as independently consented, cost-bounded capabilities.
-6. Complete release hardening, legal/store assets, accessibility, support/operations, and explicit App Store/Google Play approval gates.
+Wave 6, planned in `docs/overnight/queue.md`. In order: image-led navigation
+for lookbooks and closet, then the privacy re-sweep as a standing gate item,
+then whichever of the parked briefs Mariam opens.

@@ -4,6 +4,15 @@
 
 Lumii will retain the complete product vision in `product-vision.md`. Delivery slices are an order of construction and testing, not a decision to reduce Lumii to a static closet, generic outfit generator, or shopping feed.
 
+**Where this is going (confirmed 2026-08-26).** Lumii becomes a social platform
+where people can look at other people's outfits and closets. The individual
+product stays **free**; **$0.99/year** buys sharing. The commercial target is a
+million downloads plus subscriptions, which makes advertising Lumii a real
+workstream alongside the product. Everything below is construction order toward
+that end state — see `product-direction-social.md` for the decision, what it
+collides with, and the boundary questions still open. Nothing social is built
+until those are answered.
+
 Each slice must be a real, usable increment on the iPhone simulator with deliberate UI review and relevant automated checks. A later capability may be shown as planned or unavailable, but never implied to work before it has been implemented and verified.
 
 ## Operating contract
@@ -51,6 +60,29 @@ Add URL/screenshot/receipt/order ingestion; retailer product extraction; evidenc
 
 Success condition: a supported product source produces a transparent, timestamped evaluation with an actionable verdict, relevant outfit impact, and correct user-controlled save/monitor actions.
 
+### 4b. Accounts, sharing, and the social layer
+
+The commercial goal, and the first stage that requires leaving the device.
+
+Gated on the boundary questions in `product-direction-social.md`, in this
+order: confirm that the free tier stays fully local and account-free; decide
+what the $0.99 buys (publishing, viewing, or both); write the privacy and
+moderation model **before** any schema; run the account/sync benchmark that
+`product-decisions.md` approved in principle; then ship sharing of **one
+outfit** with explicit per-item consent. Closet sharing is a later and much
+larger consent decision. Payments, then the social surface, then moderation
+tooling — in that order, because a shipped feed without moderation tooling
+cannot be fixed in a hurry.
+
+Hard floor, unchanged by any of it: body/face/pose imagery, measurements,
+weight, and intimate-fit data have no path to the network — a type-level
+guarantee, not a setting. No in-app ads or telemetry; advertising Lumii to
+acquire users is marketing and is a separate thing entirely.
+
+Success condition: a person who never pays still has a complete, entirely local
+Lumii; a person who does can share one outfit deliberately, see what they
+shared, and take it back.
+
 ### 5. Planning, packing, and multi-device access
 
 Add calendar-aware planning, detailed lookbooks, trip packing, weather-aware schedules, controlled sync/export, iPad/Mac layouts, and Android delivery based on the selected client architecture. Preserve privacy and interface hierarchy rather than stretching the phone UI.
@@ -63,4 +95,15 @@ Complete accessibility, security/privacy review, export/deletion paths, test cov
 
 ## Immediate next gate
 
-Xcode and an iPhone simulator are now available, and the local Today/capture/save foundations are executable. The active next gate is completion of Slice 1's reversible outfit editing, feedback, lookbook/reference, safe ordinary-garment capture, local search, and full acceptance evidence. The exact current status and ordering live in `current-build-status.md`.
+**Slice 1 is complete and accepted.** Reversible outfit editing, wear feedback,
+lookbooks and references, safe ordinary-garment capture, local search, and the
+acceptance evidence all landed across Waves 3-5. Wave 5 closed the accessibility
+debts by observation: 429 unit tests, 8 UI tests, dark mode / AX5 / VoiceOver
+reviewed with screenshots. See `current-build-status.md` for the measured
+numbers and `docs/overnight/queue.md` for what is next.
+
+The active next gate is **stage 2** — the editable style system, session
+overrides, and outfit failure pre-mortem — plus the image-led closet and
+lookbook navigation Mariam asked for, which is the first piece of groundwork
+the social layer will need anyway: you cannot show someone else's closet until
+your own closet is worth looking at.
