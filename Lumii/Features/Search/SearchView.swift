@@ -34,6 +34,11 @@ public struct SearchView: View {
             .padding(.bottom, LumiiSpace.section)
         }
         .background(theme.ground.ignoresSafeArea())
+        // Search was the only destination that never named itself in the nav
+        // bar. Every other screen does, and a sheet that opens with a blank
+        // title is the one place a person cannot tell what they opened.
+        .navigationTitle("search")
+        .navigationBarTitleDisplayMode(.inline)
         .scrollDismissesKeyboard(.interactively)
         .task { search.attach(closet: model.closet, intelligence: model.intelligence) }
         .onChange(of: model.closet) { _, closet in search.update(closet: closet) }

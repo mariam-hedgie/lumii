@@ -55,11 +55,20 @@ final class AppearanceReviewTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 6), "the menu does not offer \(destination)", file: file, line: line)
         row.tap()
 
-        // Every screen names itself. If this is missing the screenshot below is
-        // of something else, and the review would be of the wrong thing.
-        let named = app.navigationBars[destination].waitForExistence(timeout: 6)
-            || app.staticTexts[destination].waitForExistence(timeout: 2)
-        XCTAssertTrue(named, "the \(destination) screen does not say what it is", file: file, line: line)
+        // Every screen names itself in its nav bar. If this is missing the
+        // screenshot below is of something else and the review is of the wrong
+        // thing — Search had no navigationTitle at all until this caught it.
+        //
+        // One cheap query with one short timeout, deliberately. The first
+        // version fell back to a `staticTexts` lookup, and on Search — a screen
+        // with a great many text elements — the repeated hierarchy dumps took
+        // long enough to time the runner out, so a missing title crashed the
+        // suite instead of failing it.
+        XCTAssertTrue(
+            app.navigationBars[destination].waitForExistence(timeout: 5),
+            "the \(destination) screen does not name itself in its nav bar",
+            file: file, line: line
+        )
 
         capture(app, destination)
         app.buttons["close"].firstMatch.tap()
