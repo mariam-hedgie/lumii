@@ -7,7 +7,13 @@ build/
 artifacts/screenshots/*.png
 !artifacts/screenshots/.gitkeep
 
-# Project instructions and documentation — kept on disk, out of version control
-CLAUDE.md
-AGENTS.md
-docs/
+# Project instructions and documentation ARE tracked (decided 2026-08-26).
+#
+# They were ignored, which meant CLAUDE.md, the build charter,
+# product-decisions.md, ui-direction.md, the wave queue and every handoff
+# existed only on one laptop. That is the project's memory, and losing it
+# while the code survived would have been the worse half to lose.
+#
+# Review screenshots stay out: they are ~13MB of simulator PNGs per wave and
+# are regenerable from LumiiUITests/AppearanceReviewTests.
+docs/overnight/review/**/*.png

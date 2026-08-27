@@ -1,0 +1,257 @@
+# Overnight work queue
+
+Status: `TODO` | `RUNNING` | `DONE` | `BLOCKED` | `PARKED`
+The coordinator loop owns this file. Agents do not edit it.
+
+Verification gate between every wave: `xcodebuild build`, full unit suite, full
+UI suite, then a commit. A wave is not `DONE` until its gate passes.
+
+---
+
+## Wave 1 — foundations (parallel, disjoint directories)
+
+| ID | Task | Directory | Status |
+|---|---|---|---|
+| W1-A | Warm-editorial design system: colour/type/spacing/motion/elevation tokens, light+dark+system, user accent colour, Dynamic Type, contrast-checked | `Lumii/DesignSystem/` | DONE |
+| W1-B | Domain model: closet graph with roles/provenance/confidence, outfit dependency graph, style request with extracted editable constraints, feedback, reference, lookbook, availability | `Lumii/Domain/` | DONE |
+| W1-C | Learning write-ups on CV, NLP and design as actually implemented here | `docs/learning/` | MOVED to Wave 5 (documents real code) |
+
+## Wave 2 — intelligence (parallel, disjoint)
+
+| ID | Task | Directory | Status |
+|---|---|---|---|
+| W2-A | `StyleIntelligence`: FoundationModels parser turning a compound request into editable constraints + a deterministic fallback parser. Never writes permanent preferences. | `Lumii/Intelligence/` | DONE |
+| W2-B | Garment vision: subject segmentation, background cleanup, dominant-colour extraction, attribute proposals with confidence, capture-quality signals. Proposals only, never asserted fact. | `Lumii/Vision/` | DONE |
+| W2-C | Recommendation engine v2: scored complete-outfit selection over the dependency graph, honouring availability, warmth/layering, constraints, session overrides; emits reasons and caveats | `Lumii/Domain/Recommendation/` | DONE |
+
+## Wave 3 — the daily loop (UI)
+
+| ID | Task | Directory | Status |
+|---|---|---|---|
+| W3-A | Today home + dressing session rebuilt on the design system, per `first-screen-flow.md` | `Lumii/Features/Today/` | DONE |
+| W3-B | Request-led garment capture with photos, review card, editable derived fields, validation and error states | `Lumii/Features/Closet/` | DONE |
+| W3-C | Quick strip → Swap tray → immediate preview → Keep/Undo state machine (closes the standing RED test) | `Lumii/Features/Today/` | DONE (folded into W3-A — same state machine) |
+| W3-D | Lookbooks + reference-to-look clipboard: whole-formula and single-piece paste with source-aware mapping, Keep/Undo | `Lumii/Features/Lookbook/`, `Lumii/Features/Today/` | DONE — saved text references mirror into Today; paste is preview-only until the person chooses Keep, with Undo available. |
+| W3-E | Universal search (literal filters + natural-language with visible editable constraints) and Settings (appearance, accent, data, export) | `Lumii/Features/Search/`, `Lumii/Features/Settings/` | DONE — Search, appearance, accent, sample data, and explicit local JSON export are wired. |
+
+## Wave 4 — reality awareness
+
+| ID | Task | Directory | Status |
+|---|---|---|---|
+| W4-A | Day-long weather reasoning behind `WeatherProviding` with a deterministic fixture provider; timeline logic, transitions, what-to-bring. Live provider parked. | `Lumii/Domain/`, `Lumii/Features/Today/` | TODO |
+| W4-B | Wear feedback loop with explicit learning permission; contextual, scoped preference memory | `Lumii/Domain/`, `Lumii/Features/Today/` | TODO |
+| W4-C | Editable personal style system: multiple active directions, priorities, occasion modes, style arc, session overrides | `Lumii/Domain/`, `Lumii/Features/Settings/` | TODO |
+| W4-D | Outfit failure pre-mortem: sitting, movement, coverage, weather, support, duration checks with honest unknowns | `Lumii/Domain/` | TODO |
+
+## Wave 5 — acceptance
+
+| ID | Task | Status |
+|---|---|---|
+| W5-A | Full unit + UI suite green; numbers recorded | DONE — 426 unit, 0 failures, 0 skipped |
+| W5-B | Simulator screenshots, light and dark | DONE — 27 shots in `docs/overnight/review/wave5/`, light + dark + AX5 |
+| W5-C | Accessibility pass: VoiceOver labels, Dynamic Type, contrast, touch targets | DONE — see the 17:00 handoff for what was found and what is still open |
+| W5-D | Privacy/security sweep: fixtures, logs, secrets, network symbols, sensitive fields | TODO — moved to Wave 6 |
+| W5-E | Update `current-build-status.md`, `delivery-roadmap.md`, `product-decisions.md` | PARTIAL — `product-decisions.md` updated; the other two still stale |
+| W5-F | Morning report for the user | DONE — `docs/overnight/handoff-2026-08-26-1700.md` |
+
+## Wave 6 — proposed, not started
+
+Needs a written plan before any code, per `WAVE_WORKFLOW.md`.
+
+| ID | Task | Status |
+|---|---|---|
+| W6-A | **Image-led navigation for lookbooks and closet.** Requested by Mariam 2026-08-26. Browse and navigate by garment photograph rather than by row of text. Real captured pieces already carry `images`; the fictional sample closet carries none, so the empty/placeholder state is half the design, not an afterthought. Must not become a generic flat-card grid — see `ui-direction.md`. | TODO |
+| W6-B | **Close the AX5 dock coverage gap.** `DynamicTypeLayoutTests` measures the six menu screens at rest, not the dock's three transient layouts — which is exactly how the swap tray reached AX5 unusable. A first attempt was written and removed because the content-size trait does not propagate to a hosted dock and every state returned identical numbers at `.large` and AX5. Needs a measurement that genuinely responds to type size. | TODO |
+| W6-C | **Dark mode: the closet search field is pure black.** A stock `.roundedBorder` `TextField` against the warm charcoal ground reads as a hole in the page. Likely the same on Search. Needs a Lumii-token search field component. | TODO |
+| W6-D | Privacy/security sweep (was W5-D). | TODO |
+| W6-E | Refresh `current-build-status.md` and `delivery-roadmap.md`, both stale. | TODO |
+
+## Parked (needs a user gate)
+
+Live weather · calendar · location · accounts/Supabase/sync · retailer ingestion
+and shopping evidence · personal-photo try-on and body model · Android/Flutter ·
+iPad/Mac layouts · release infrastructure.
+
+Each gets a decision brief in `docs/overnight/parked/`.
+
+---
+
+## Integration debts
+
+Raised by a completed agent, owed by a later wave. Do not drop these.
+
+| From | Owed by | Debt |
+|---|---|---|
+| W1-A | W3-A | `LumiiApp.swift` must apply `.lumiiTheme(controller)` at the root. **Coordinator owns this** — the root is rewired at the Wave 3 gate, against `LumiiAppModel.theme`. |
+| W1-A | W3-E | Route to `DesignSystemGallery()` from Settings so the system is reviewable in-app. |
+| W1-A | W2-B / W3-B | `UncertaintyLabel` defines presentation-level `LumiiConfidence` / `LumiiClaimSource` separate from Domain's provenance types. Assigned to W3-B: map at the view boundary. Domain has settled and now includes `AttributeProvenance.textInferred`. |
+| W1-A | W5-C | Unverified by observation: AX5 Dynamic Type sizes, VoiceOver pass, Reduce Motion visual check. Written and unit-tested, not seen. |
+| W1-A | W5-A | Only 4 test classes were run by the agent, not the full suite. The wave gate must run everything. |
+
+---
+
+## Run interruption — 2026-08-24 23:25
+
+All three Wave 2 agents were terminated mid-write by a session usage limit
+that resets at **03:10 America/Los_Angeles**. They had finished reading and
+had begun writing.
+
+**State left behind, deliberately:**
+
+- `main` builds clean and its full unit suite passes. Wave 1 is committed.
+- The partial Wave 2 work is preserved on branch **`wip/wave-2-partial`**
+  (7 files: colour science, colour clustering, colour naming, garment
+  construction, and four Intelligence files). That branch **does not build** —
+  `StyleIntelligence.swift` references `FollowUpUnderstanding` and
+  `LookContext`, which were never written.
+- The partial work was kept OFF `main` because synchronized folders
+  auto-include every file in the target, so a half-written file breaks the
+  whole build.
+
+**On resume:** relaunch W2-A, W2-B and W2-C, pointing each at its files on
+`wip/wave-2-partial` as a starting point rather than restarting from nothing.
+Cherry-pick or merge the finished result back to `main` only once it builds.
+
+---
+
+## Session end — 2026-08-25 14:48
+
+Waves 1 and 2 are **DONE** and committed. `main` is green: 336 unit tests, 0 failures.
+The 2 UI failures remain the standing RED test that W3-C closes.
+
+Next session starts at **Wave 3 (W3-A)**. Full context, findings, and the parked list
+are in `docs/overnight/handoff-2026-08-25-1448.md`.
+
+
+---
+
+## Wave 3 dispatch — 2026-08-25 15:10
+
+Coordinator-owned groundwork landed first, so the four agents could run in
+parallel without fighting over the root:
+
+- `c54b9c2` — `DerivedProvenance.textInferred`. Constraints read out of a typed
+  sentence were pinned to `.unknown`, whose explanation reads "not known yet"
+  about something Lumii had just read. Closes the open question the Wave 2
+  handoff raised. 338 unit tests, 0 failures.
+- `00af619` — `Lumii/Features/AppShell/`: `LumiiAppModel` (one writer for the
+  closet, the theme controller, the storage and language seams),
+  `LumiiDestination`, and `LumiiSampleCloset` with stable IDs so a sample piece
+  is always distinguishable from a personal one.
+
+Four agents dispatched on disjoint directories. W3-C was folded into W3-A
+because both own `Lumii/Features/Today/` and both are the same state machine;
+splitting them would have had two agents design the same thing twice.
+
+The coordinator rewires `LumiiApp.swift` at the gate — no agent touches the
+root, so the four can land independently.
+
+---
+
+## Wave 4 review — 2026-08-26 11:30
+
+Independent review of `8a69c9f` plus the repairs it turned up. Full record in
+`docs/overnight/handoff-2026-08-26-1130.md`.
+
+**The Wave 4 gate did not reproduce.** The handoff claims 390 unit tests, 0
+failures; re-running the same command gave 390 executed with **2 failures** in
+`OnDeviceModelObservationTests` (the simulator reports the on-device model
+available while its model catalog is empty). Those two now skip honestly.
+
+**A Wave 3 assertion had been deleted rather than fixed** — `c394ef8` removed the
+"Sample closet ready" check and edited `navigationBars["closet"]` to match the
+code. The assertion was right; the tap was landing during the sheet's
+presentation animation. Restored, with a hittability wait.
+
+Also repaired: inflating wear counts, a fabricated `comfortAtStart`, favourite
+and season taps discarded on Close, an arbitrary reflection shown in Memory,
+five closet writes per recorded wear, a non-deterministic closet sort that
+treated "never worn" as "worn long ago", a misleading `-resetLumii...` launch
+argument, and raw colours bypassing the design tokens in Settings.
+
+**Lowercase interface language confirmed and enforced** across ~600 literals in 55
+files under `Lumii/`, with `LumiiTests/CopyStyleTests.swift` as the guard.
+
+Current gate on iPhone 17 Pro: **405 unit tests, 0 failures, 2 skipped;
+5 UI tests, 0 failures; `git diff --check` clean.**
+
+Eight open items are listed at the end of the handoff. None are started.
+
+---
+
+## Open items closed + accent palette — 2026-08-26 15:00
+
+Full record in `docs/overnight/handoff-2026-08-26-1500.md`, which supersedes the
+11:30 handoff.
+
+All eight open items from that handoff are closed: dead `ClosetCaptureView`
+deleted, Settings moved onto the Lumii ground, Memory given one name, export
+surfaced out of `privacy → advanced` into its own `your data` section, the
+reflection form rebuilt on Lumii components with the detail folded away, the
+"you're all set" filler removed, the sample closet no longer resurrected after a
+person empties their closet, and an indeterminate capture frame now scores zero
+instead of looking healthy.
+
+**Accent palette warmed.** The single accent token was held to the *text* rule
+(4.5:1) against every ground, which forced every accent to luminance 0.08–0.14 —
+a "strawberry" that was really a dark crimson. Split into `accentFill` (a
+surface, 3:1 per WCAG 1.4.11) and `accentInk` (text, 4.5:1), with espresso rather
+than white on the fill. Fills are now ~2–3× lighter. No requirement was relaxed;
+the audit gained a check. Six accents renamed with a `rawValue` migration.
+
+Gate: **413 unit tests, 0 failures; 5 UI tests, 0 failures; `git diff --check`
+clean.** Nothing committed — the working tree holds it all.
+
+Standing Wave 5 debts are **unchanged and still open**: dark mode, AX5 Dynamic
+Type, VoiceOver, and Reduce Motion have never been observed. A written plan for
+that wave is in `docs/overnight/wave5-acceptance-plan.md`.
+
+
+---
+
+## Wave 5 complete — 2026-08-26 17:00
+
+Full record in `docs/overnight/handoff-2026-08-26-1700.md`.
+
+Wave 4's uncommitted tree was reviewed and committed first (`d82ebb1`,
+`5ba12e8`) after reproducing its numbers exactly. Then four TDD milestones, RED
+before GREEN, one commit each.
+
+**The three standing debts from Wave 1 are closed.** Dark mode, AX5 Dynamic
+Type, and VoiceOver had all been written, contrast-audited, and unit-tested, and
+none had ever been looked at. Looking found real defects that four waves of
+green tests did not:
+
+- `LumiiChip` could not wrap at any type size, so at AX5 the closet screen asked
+  for **714.7pt of width on a 402pt phone** and laid its search field out from
+  x=-137. `LumiiFlowLayout` placed subviews at their unconstrained size, so
+  anything too wide simply hung off the edge — in the component whose own doc
+  comment says it exists to survive Dynamic Type.
+- Four VoiceOver labels were capitalised beside lowercase visible copy, and the
+  capture name field read its own test identifier aloud.
+- The Reduce Motion test compared two `String(describing:)` values and asserted
+  only that they differed. The contract is now inspectable and actually checked.
+- **The swap tray was unusable at AX5** — every garment truncated to an ellipsis
+  and rows drawn on top of one another — found only by screenshot, not by any
+  test. Root cause: a bottom `safeAreaInset` compresses rather than clips.
+
+Gate: **426 unit tests, 0 failures, 0 skipped; `git diff --check` clean;
+`project.pbxproj` unmodified.**
+
+**Open, deliberately:** the dark-mode search field (W6-C) and the AX5 dock test
+gap (W6-B).
+
+---
+
+## Product direction change — 2026-08-26
+
+**Lumii becomes a social platform.** People can look at other people's outfits
+and closets. Individual use stays **free**; **$0.99/year** buys sharing. Target
+is a million downloads plus subscriptions, plus advertising Lumii to get there.
+
+Recorded in `docs/product-direction-social.md`, `CLAUDE.md`, `AGENTS.md`, and
+`docs/product-decisions.md`. **Nothing is built.** It needs accounts, a backend,
+and a network — all currently hard "no"s in the non-negotiables — so the seam
+between the free local product and the paid social one has to be decided first.
+The privacy non-negotiables were **not** softened to accommodate it; that is
+Mariam's call. The open boundary questions are listed in the direction doc.
