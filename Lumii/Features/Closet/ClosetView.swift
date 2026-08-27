@@ -336,7 +336,7 @@ struct ClosetPieceRow: View {
                                 .foregroundStyle(theme.textSecondary)
                         } icon: {
                             Image(systemName: "clock")
-                                .font(.caption2)
+                                .lumiiSymbol(.eyebrow)
                                 .foregroundStyle(theme.caution)
                         }
                     } else {
@@ -362,7 +362,7 @@ struct ClosetPieceRow: View {
                 Spacer(minLength: 0)
 
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .lumiiSymbol(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .accessibilityHidden(true)
             }

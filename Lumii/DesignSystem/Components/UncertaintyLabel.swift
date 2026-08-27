@@ -139,7 +139,7 @@ public struct UncertaintyLabel: View {
 
     private var marker: some View {
         Image(systemName: confidence.symbolName)
-            .font(.caption.weight(.semibold))
+            .lumiiSymbol(.caption, weight: .semibold)
             .foregroundStyle(accentTint)
             .accessibilityHidden(true)
     }

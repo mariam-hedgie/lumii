@@ -55,7 +55,7 @@ public struct LookbookView: View {
                     VStack(alignment: .leading) {
                         Text(book.name)
                         Text("\(book.referenceIDs.count) saved ideas")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .lumiiFont(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -64,7 +64,7 @@ public struct LookbookView: View {
                     VStack(alignment: .leading) {
                         Text(reference.note.originalText)
                         Text("lumii read \(reference.ingredients.count) editable ideas")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .lumiiFont(.caption).foregroundStyle(.secondary)
                     }
                 }
             }

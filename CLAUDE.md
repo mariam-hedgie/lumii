@@ -177,8 +177,20 @@ question, or field is measured against that.
 ## Frontend must not look AI-generated
 
 The visual direction is **warm editorial**: ivory/bone grounds, deep warm ink, a soft
-strawberry accent, one rounded type family at every size. Garments are real objects
-on paper — soft shadow, restrained motion.
+strawberry accent, and **two chosen faces**. Garments are real objects on paper —
+soft shadow, restrained motion.
+
+**The type is Fraunces and Nunito**, both OFL, both shipped in the bundle.
+Fraunces — a soft serif with real `SOFT` and `WONK` axes — sets `display` and
+`title` only; Nunito sets everything a person reads. This replaced
+`Font.system(design: .rounded)`, which read anonymous because SF Rounded is
+Apple's default friendly face and therefore the voice of every app that did not
+choose one. `LumiiTypography.swift` is the **only** file that resolves a face:
+views ask for `.lumiiFont(_:)` or, for an SF Symbol, `.lumiiSymbol(_:weight:)`,
+and `TypefaceTests` fails the build if any view names a font itself. Faces are
+registered at launch with `CTFontManagerRegisterGraphicsFont` — the project
+generates its `Info.plist`, so there is no `UIAppFonts` to use — and if
+registration fails every style falls back to `.system(design: .rounded)`.
 
 **An accent is two tokens, not one.** `accentFill` is a surface (3:1, WCAG 1.4.11)
 and never carries text; `accentInk` is text (4.5:1) and never becomes a background.

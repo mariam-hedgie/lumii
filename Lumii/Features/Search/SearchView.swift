@@ -101,7 +101,7 @@ public struct SearchView: View {
 
             Button(action: runSearch) {
                 Image(systemName: "arrow.forward")
-                    .font(.headline)
+                    .lumiiSymbol(.headline, weight: .semibold)
                     .foregroundStyle(theme.onAccentFill)
                     .frame(width: LumiiSpace.minimumTouchTarget, height: LumiiSpace.minimumTouchTarget)
                     .background(Circle().fill(theme.accentFill))
@@ -357,7 +357,7 @@ public struct SearchView: View {
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.forward")
-                            .font(.caption)
+                            .lumiiSymbol(.caption)
                             .accessibilityHidden(true)
                     }
                     .foregroundStyle(theme.textPrimary)
@@ -408,7 +408,7 @@ private struct SearchResultRow: View {
         PaperSurface {
             HStack(alignment: .top, spacing: LumiiSpace.sm) {
                 Image(systemName: SearchResultRow.symbol(for: match.item.category))
-                    .font(.title3)
+                    .lumiiSymbol(.headline)
                     .foregroundStyle(theme.textSecondary)
                     .frame(width: 44, height: 44)
                     .background {

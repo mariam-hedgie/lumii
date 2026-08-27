@@ -86,28 +86,50 @@ struct TodayActionDock: View {
     /// useful thing to know about it tonight, and the one action worth having.
     private func quickStrip(for piece: TodaySession.WornPiece) -> some View {
         PaperSurface(elevation: .overlay, fill: .raised, cornerRadius: LumiiRadius.lg, padding: LumiiSpace.md) {
-            VStack(alignment: .leading, spacing: LumiiSpace.sm) {
-                VStack(alignment: .leading, spacing: LumiiSpace.hair) {
-                    Text(piece.label)
-                        .lumiiFont(.eyebrow)
-                        .foregroundStyle(theme.textTertiary)
-                    Text(piece.item.name)
-                        .lumiiFont(.headline)
-                        .foregroundStyle(theme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
+            // Scrolls at accessibility sizes for the same reason the swap tray
+            // does, and it was the typeface change that made it necessary: the
+            // strip needed 751.7pt at AX5 against the 714pt the composer leaves
+            // it, because Nunito sets lines at 1.364em where SF Rounded set
+            // them at 1.19em. Re-fitting the scale's leading recovered 15pt of
+            // that; the remaining 22pt is the face, and no amount of tuning
+            // makes a garment name plus an uncertainty sentence plus two
+            // buttons fit an accessibility screen.
+            //
+            // A bottom `safeAreaInset` does not clip an oversized child, it
+            // *compresses* it: frames shrink while text keeps drawing at full
+            // size, so labels spill out of their own buttons and onto each
+            // other. Scrolling is what stops that, and it is what the tray next
+            // door already does.
+            ScrollView(.vertical) {
+                quickStripContent(for: piece)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: dynamicTypeSize.isAccessibilitySize ? 360 : nil)
+        }
+    }
 
-                factLabel(for: piece)
+    private func quickStripContent(for piece: TodaySession.WornPiece) -> some View {
+        VStack(alignment: .leading, spacing: LumiiSpace.sm) {
+            VStack(alignment: .leading, spacing: LumiiSpace.hair) {
+                Text(piece.label)
+                    .lumiiFont(.eyebrow)
+                    .foregroundStyle(theme.textTertiary)
+                Text(piece.item.name)
+                    .lumiiFont(.headline)
+                    .foregroundStyle(theme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
 
-                actionPairLayout {
-                    Button("close") { session.dismissInspector() }
-                        .buttonStyle(.lumiiSecondary)
+            factLabel(for: piece)
 
-                    Button("swap") { session.openSwapTray(forLayerID: piece.layerID) }
-                        .buttonStyle(.lumiiPrimary)
-                        .disabled(!piece.canSwap)
-                }
+            actionPairLayout {
+                Button("close") { session.dismissInspector() }
+                    .buttonStyle(.lumiiSecondary)
+
+                Button("swap") { session.openSwapTray(forLayerID: piece.layerID) }
+                    .buttonStyle(.lumiiPrimary)
+                    .disabled(!piece.canSwap)
             }
         }
     }
@@ -232,7 +254,7 @@ struct TodayActionDock: View {
                 }
                 Spacer(minLength: LumiiSpace.xs)
                 Image(systemName: "arrow.right")
-                    .font(.caption.weight(.semibold))
+                    .lumiiSymbol(.caption, weight: .semibold)
                     .foregroundStyle(theme.accentInk)
             }
             .frame(minHeight: LumiiSpace.minimumTouchTarget)

@@ -308,9 +308,20 @@ final class LumiiTypeScaleTests: XCTestCase {
         }
     }
 
-    func testEveryStyleUsesTheConfirmedRoundedFace() {
+    /// Was `testEveryStyleUsesTheConfirmedRoundedFace`, which asserted the
+    /// "one rounded family at every size" rule. Wave 6 superseded that rule
+    /// with two chosen faces, so the test asserts the new one — and asserts
+    /// more than the old one did, because it names which style gets which face
+    /// rather than only that they agree.
+    func testTheSerifIsConfinedToDisplayTypeAndTheSansCarriesEverythingRead() {
+        let serif: Set<LumiiTypeStyle> = [.display, .title]
         for style in LumiiTypeStyle.allCases {
-            XCTAssertEqual(style.design, .rounded, "\(style.rawValue) should use Lumii's one rounded type family")
+            let isSerif = style.face == .frauncesDisplay || style.face == .frauncesTitle
+            XCTAssertEqual(
+                isSerif, serif.contains(style),
+                "\(style.rawValue) is set in \(style.face.displayName); the serif belongs on "
+                + "display and title only, and the sans on everything a person reads"
+            )
         }
     }
 

@@ -48,7 +48,7 @@ public struct TodayView: View {
             } label: {
                 HStack(spacing: LumiiSpace.xs) {
                     Image(systemName: "line.3.horizontal")
-                        .font(.callout.weight(.medium))
+                        .lumiiSymbol(.callout, weight: .medium)
                     Text("lumii")
                         .lumiiFont(.headline)
                 }
@@ -329,7 +329,7 @@ public struct TodayView: View {
 
             Button(action: submit) {
                 Image(systemName: "arrow.up")
-                    .font(.headline.weight(.semibold))
+                    .lumiiSymbol(.headline, weight: .semibold)
                     .foregroundStyle(theme.onAccentFill)
                     .frame(width: LumiiSpace.minimumTouchTarget, height: LumiiSpace.minimumTouchTarget)
                     .background(theme.accentFill, in: Circle())

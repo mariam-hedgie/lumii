@@ -111,7 +111,7 @@ struct TodayPieceTile: View {
                 .strokeBorder(borderColour, lineWidth: isSelected || piece.isPreviewed ? 1.5 : 1)
 
             Image(systemName: symbolName)
-                .font(.system(size: scale == .hero ? 40 : 22, weight: .light))
+                .lumiiSymbol(scale == .hero ? .display : .title, weight: .light)
                 .foregroundStyle(theme.textTertiary.opacity(0.5))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 

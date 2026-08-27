@@ -220,7 +220,7 @@ private struct ReflectionForm: View {
                 HStack(spacing: LumiiSpace.xxs) {
                     Text(isShowingDetail ? "hide the detail" : "add more detail")
                     Image(systemName: isShowingDetail ? "chevron.up" : "chevron.down")
-                        .font(.caption.weight(.semibold))
+                        .lumiiSymbol(.caption, weight: .semibold)
                 }
                 .lumiiFont(.callout)
                 .foregroundStyle(theme.accentInk)

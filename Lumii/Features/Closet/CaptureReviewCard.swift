@@ -58,7 +58,7 @@ struct CaptureReviewCard: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                 } icon: {
                                     Image(systemName: "arrow.turn.down.right")
-                                        .font(.caption2)
+                                        .lumiiSymbol(.eyebrow)
                                         .foregroundStyle(theme.caution)
                                 }
                             }
@@ -272,7 +272,7 @@ private struct ProposedColorRow: View {
                     .fill(theme.sunken)
                     .overlay {
                         Image(systemName: "questionmark")
-                            .font(.caption2)
+                            .lumiiSymbol(.eyebrow)
                             .foregroundStyle(theme.unknown)
                     }
             }

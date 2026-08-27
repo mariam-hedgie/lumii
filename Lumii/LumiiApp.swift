@@ -14,6 +14,18 @@ struct LumiiApp: App {
     /// not written, and not deleted.
     static let inMemoryStoreLaunchArgument = "-lumiiUseInMemoryStore"
 
+    init() {
+        // Lumii's two faces are bundle resources, not `UIAppFonts` entries —
+        // the project generates its own `Info.plist`, so there is no plist on
+        // disk to list them in. Touching the registry here is what registers
+        // them with Core Text, before the first view resolves a style.
+        //
+        // Nothing is checked and nothing throws: if a face is missing the type
+        // scale falls back to the rounded system font and every screen still
+        // draws. That is the point of the fallback.
+        _ = LumiiFontRegistry.shared
+    }
+
     private static func makeInitialModel() -> LumiiAppModel {
         if ProcessInfo.processInfo.arguments.contains(inMemoryStoreLaunchArgument) {
             return .preview()
@@ -99,7 +111,7 @@ private struct LumiiMenu: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(destination.title)
                             Text(destination.subtitle)
-                                .font(.caption)
+                                .lumiiFont(.caption)
                                 .foregroundStyle(theme.textSecondary)
                         }
                     } icon: {

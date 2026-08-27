@@ -94,7 +94,7 @@ public struct LumiiChip: View {
         HStack(alignment: .firstTextBaseline, spacing: LumiiSpace.xxs) {
             if let symbolName {
                 Image(systemName: symbolName)
-                    .font(.caption2.weight(.semibold))
+                    .lumiiSymbol(.eyebrow, weight: .semibold)
                     .accessibilityHidden(true)
             }
             Text(title)

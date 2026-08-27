@@ -16,9 +16,8 @@ Lumii should feel editorial and clean, but never cold, static, or corporate. It 
 
 ## Interface language
 
-Lumii writes in **lowercase, everywhere**. One rounded type family, one voice, no
-all-caps eyebrows and no Title Case buttons. The wordmark is **lumii** even at the
-start of a sentence.
+Lumii writes in **lowercase, everywhere**. One voice, no all-caps eyebrows and no
+Title Case buttons. The wordmark is **lumii** even at the start of a sentence.
 
 The lowercase is the design, so it has to be total — a screen with a lowercase
 title over sentence-case body copy reads as an unfinished decision rather than a
@@ -30,6 +29,63 @@ named, a note they wrote, a request they typed), which are preserved verbatim as
 a matter of principle, and **values the system formats**, such as dates.
 
 `LumiiTests/CopyStyleTests.swift` enforces the part of this a test can see.
+
+## Typeface
+
+**Fraunces for display, Nunito for text.** Chosen 2026-08-26; implemented in
+Wave 6. This **supersedes** the earlier "one rounded type family at every size"
+rule, which is why that sentence no longer appears above.
+
+The rule it replaced was not wrong so much as unfinished: `Font.system(design:
+.rounded)` is SF Rounded, Apple's default friendly face, so it is the voice of
+every app that did not pick one. It reads anonymous for exactly that reason.
+
+| Style | Face | Cut |
+| --- | --- | --- |
+| `display` (40pt) | Fraunces | `opsz 72 · wght 500 · SOFT 80 · WONK 1` |
+| `title` (27pt) | Fraunces | `opsz 24 · wght 600 · SOFT 80 · WONK 1` |
+| `headline`, `eyebrow` | Nunito | 600 |
+| `body`, `callout` | Nunito | 400 |
+| `caption` | Nunito | 500 |
+
+**The serif is confined to display type on purpose.** A serif on a caption under
+a garment is decoration; a serif on the one line that asks what you are getting
+dressed for is a voice. Nunito carries everything a person actually reads,
+because plain is the right answer for a fit note at 7am.
+
+**Two Fraunces optical sizes, not one.** That is what the `opsz` axis is for: a
+40pt display line wants the delicate high-contrast drawing, a 27pt title wants
+the sturdier one. The files are static instances cut from the upstream variable
+fonts by `Tools/make-fonts.py`, because SwiftUI resolves a face by name and has
+no way to set a variation axis — the values have to be baked in before the font
+reaches the app.
+
+### What the implementation is held to
+
+- `LumiiTypography.swift` is the **only** file that resolves a face. Views call
+  `.lumiiFont(_:)`, or `.lumiiSymbol(_:weight:)` for an SF Symbol, which takes
+  the size from the scale and deliberately leaves the glyph on the system face.
+  `TypefaceTests.testNoViewNamesAFontOfItsOwn` scans the sources and fails if
+  any view names a font itself.
+- **Dynamic Type survives.** `Font.custom(_:size:relativeTo:)`, never
+  `Font.custom(_:fixedSize:)` and never a bare `Font.custom(_:size:)`. The bare
+  form is not fixed — it scales — but it puts every style on the *body* ramp, so
+  the scale keeps growing while quietly losing its shape. Both failures have
+  their own guard, and both guards have been watched failing.
+- **A missing font costs Lumii its voice, never a screen.** Registration happens
+  at launch through `CTFontManagerRegisterGraphicsFont`, because the project
+  generates its `Info.plist` and has no `UIAppFonts` array. If a face does not
+  register, every style falls back to `.system(design: .rounded)` at the same
+  scaled size. That is *deterministic fallback everywhere* applied to type.
+- **Leading was re-fitted, not carried over.** The old `lineSpacing` values were
+  tuned against SF Rounded's 1.19em line; Nunito sets 1.364em and Fraunces
+  1.233em, so the old numbers were hand-leading a face that already had it.
+  Left alone the difference was measurable: the dressing session's quick strip
+  wanted 751.7pt at AX5 against a 714pt budget.
+
+Both faces are SIL Open Font License. The licence text ships beside them in
+`Lumii/DesignSystem/Fonts/`. Nothing is fetched at runtime — Lumii makes no
+network call, and the font files are committed, not downloaded by the app.
 
 ## Accent colour
 
