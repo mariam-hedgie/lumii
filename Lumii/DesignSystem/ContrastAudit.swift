@@ -46,8 +46,10 @@ public struct LumiiRGB: Sendable, Hashable {
 
 /// Pure WCAG 2.1 contrast maths plus the audit of Lumii's own palette.
 ///
-/// Every number rendered in `DesignSystemGallery` comes from here, so the
-/// gallery cannot drift from the audited truth.
+/// This is the only place contrast is computed, so nothing can quote a ratio
+/// that disagrees with the audited truth. `DesignSystemContrastTests` is what
+/// reads it now — an in-app gallery used to, and was deleted once
+/// `product-decisions.md` ruled out a design-system surface in Settings.
 public enum ContrastAudit {
 
     /// WCAG 2.1 relative luminance of an sRGB colour.
