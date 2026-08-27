@@ -1,0 +1,102 @@
+import XCTest
+
+/// Walks Lumii's screens and attaches a screenshot of each.
+///
+/// Wave 5 exists because dark mode, AX5 Dynamic Type, and Reduce Motion had
+/// been authored and contrast-audited but never *looked at*. A contrast ratio
+/// computed in a test is a different claim from a screen a person can read, and
+/// only one of the two can be checked by a machine.
+///
+/// So this is a review harness as much as a test. It asserts the thing a
+/// machine can settle — that every screen actually renders and announces its
+/// own name — and attaches the evidence a person has to judge. Run it under
+/// each condition:
+///
+///     xcrun simctl ui booted appearance dark
+///     xcrun simctl ui booted content_size accessibility-extra-extra-extra-large
+///
+/// The attachments land in the .xcresult bundle.
+final class AppearanceReviewTests: XCTestCase {
+
+    private func launchFreshApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-lumiiUseInMemoryStore"]
+        app.launch()
+        return app
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    /// Opens one destination from the menu, captures it, and closes it again.
+    private func visit(
+        _ app: XCUIApplication,
+        _ destination: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let menu = app.buttons["open menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 6), "no way back to the menu", file: file, line: line)
+        menu.tap()
+
+        // At AX5 the menu rows are tall enough that the last two fall below the
+        // fold, and a SwiftUI List does not build rows it has not shown — so
+        // the element genuinely does not exist until it is scrolled to. That is
+        // ordinary scrolling, not a defect, but the harness has to do it.
+        var row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", destination)).firstMatch
+        for _ in 0..<4 where !row.exists {
+            app.swipeUp()
+            row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", destination)).firstMatch
+        }
+        XCTAssertTrue(row.waitForExistence(timeout: 6), "the menu does not offer \(destination)", file: file, line: line)
+        row.tap()
+
+        // Every screen names itself. If this is missing the screenshot below is
+        // of something else, and the review would be of the wrong thing.
+        let named = app.navigationBars[destination].waitForExistence(timeout: 6)
+            || app.staticTexts[destination].waitForExistence(timeout: 2)
+        XCTAssertTrue(named, "the \(destination) screen does not say what it is", file: file, line: line)
+
+        capture(app, destination)
+        app.buttons["close"].firstMatch.tap()
+    }
+
+    @MainActor
+    func testEveryScreenRendersAndIsCapturedForReview() {
+        let app = launchFreshApp()
+
+        XCTAssertTrue(app.textFields["outfit request"].waitForExistence(timeout: 8))
+        capture(app, "today — resting")
+
+        for destination in ["closet", "search", "lookbooks", "memory", "settings"] {
+            visit(app, destination)
+        }
+
+        // The dressing session, which is where the accent, the canvas, and the
+        // dock all appear at once — the densest screen in the app.
+        let composer = app.textFields["outfit request"]
+        XCTAssertTrue(composer.waitForExistence(timeout: 6))
+        composer.tap()
+        composer.typeText("dinner after class")
+        app.buttons["find an outfit"].tap()
+        XCTAssertTrue(app.buttons["keep this"].waitForExistence(timeout: 8), "the look never arrived")
+        capture(app, "today — dressing session")
+
+        // The quick strip: low, non-blocking, over the look.
+        app.buttons.matching(NSPredicate(format: "label ENDSWITH 'the base'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["swap"].waitForExistence(timeout: 6))
+        capture(app, "today — quick strip")
+
+        // The swap tray: a few ranked replacements, never the whole closet.
+        app.buttons["swap"].tap()
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'a different read on the same job'"))
+                .firstMatch.waitForExistence(timeout: 6)
+        )
+        capture(app, "today — swap tray")
+    }
+}

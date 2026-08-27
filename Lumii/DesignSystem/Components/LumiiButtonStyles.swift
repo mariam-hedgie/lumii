@@ -18,6 +18,11 @@ public struct LumiiPrimaryButtonStyle: ButtonStyle {
         var body: some View {
             configuration.label
                 .lumiiFont(.headline)
+                // A button that truncates its own name — "try a saved i…" —
+                // is not a smaller button, it is an unreadable one. Wrapping
+                // is the only honest response to a label that no longer fits.
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(theme.onAccentFill)
                 .padding(.horizontal, LumiiSpace.lg)
                 .padding(.vertical, LumiiSpace.sm)
@@ -53,6 +58,8 @@ public struct LumiiSecondaryButtonStyle: ButtonStyle {
         var body: some View {
             configuration.label
                 .lumiiFont(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(theme.textPrimary)
                 .padding(.horizontal, LumiiSpace.lg)
                 .padding(.vertical, LumiiSpace.sm)

@@ -9,12 +9,34 @@ import SwiftUI
 struct TodayActionDock: View {
     @Environment(\.lumiiTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let session: TodaySession
     let onKeep: () -> Void
     let onChangeAPiece: () -> Void
 
+    /// The dock lives in a bottom safe-area inset, which offers it the room
+    /// left over rather than the room it asks for. When its content is taller
+    /// than that, SwiftUI does not clip it — it *compresses* it, and the swap
+    /// tray at AX5 came out with every garment truncated to an ellipsis and its
+    /// rows drawn on top of one another.
+    ///
+    /// So the tray scrolls inside itself rather than being squeezed. The dock
+    /// as a whole is left to ask for the height it needs: the canvas above it
+    /// is a scroll view and can give the room up, and the actions are what a
+    /// person came to the screen for.
     var body: some View {
+        dockBody
+            // The inset does not clip an oversized dock, it *compresses* it —
+            // frames shrink while the text inside keeps drawing at full size,
+            // so labels spill outside their own buttons and onto each other.
+            // Refusing vertical compression makes the inset grow to the height
+            // the actions actually need, and the canvas above is a scroll view
+            // that can give the room up.
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var dockBody: some View {
         Group {
             if let layerID = session.swapTrayLayerID, let piece = session.piece(forLayerID: layerID) {
                 swapTray(for: piece)
@@ -29,8 +51,23 @@ struct TodayActionDock: View {
 
     // MARK: - The look's own actions
 
+    /// Side by side normally; stacked once the type is large.
+    ///
+    /// Two buttons sharing a row each get half the width, and at AX5 that turned
+    /// "change a piece" into "chan / ge a" with the rest clipped by the
+    /// composer. Stacking is the only way both keep their names.
+    ///
+    /// The primary action stays the **last** one either way, so the thumb still
+    /// learns a single place to go — and stacked, that place is the bottom of
+    /// the pair, which is nearer the thumb rather than further from it.
+    private var actionPairLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: LumiiSpace.xs))
+            : AnyLayout(HStackLayout(spacing: LumiiSpace.xs))
+    }
+
     private var lookActions: some View {
-        HStack(spacing: LumiiSpace.xs) {
+        actionPairLayout {
             Button("change a piece", action: onChangeAPiece)
                 .buttonStyle(.lumiiSecondary)
                 .disabled(session.mostChangeableLayerID == nil)
@@ -57,12 +94,13 @@ struct TodayActionDock: View {
                     Text(piece.item.name)
                         .lumiiFont(.headline)
                         .foregroundStyle(theme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
 
                 factLabel(for: piece)
 
-                HStack(spacing: LumiiSpace.xs) {
+                actionPairLayout {
                     Button("close") { session.dismissInspector() }
                         .buttonStyle(.lumiiSecondary)
 
@@ -115,7 +153,20 @@ struct TodayActionDock: View {
     /// on the canvas immediately; the look itself is untouched until Keep.
     private func swapTray(for piece: TodaySession.WornPiece) -> some View {
         PaperSurface(elevation: .overlay, fill: .raised, cornerRadius: LumiiRadius.lg, padding: LumiiSpace.md) {
-            VStack(alignment: .leading, spacing: LumiiSpace.sm) {
+            // The tray is the tallest thing the dock ever shows — a header, up
+            // to three named options, and its own actions. At accessibility
+            // sizes that is more than the strip can hold, so it scrolls inside
+            // itself instead of compressing its rows onto one another.
+            ScrollView(.vertical) {
+                trayContent(for: piece)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: dynamicTypeSize.isAccessibilitySize ? 360 : nil)
+        }
+    }
+
+    private func trayContent(for piece: TodaySession.WornPiece) -> some View {
+        VStack(alignment: .leading, spacing: LumiiSpace.sm) {
                 if let preview = session.preview, preview.layerID == piece.layerID {
                     VStack(alignment: .leading, spacing: LumiiSpace.hair) {
                         Text("preview: \(preview.incoming.name)")
@@ -132,9 +183,11 @@ struct TodayActionDock: View {
                         Text("change \(piece.label)")
                             .lumiiFont(.headline)
                             .foregroundStyle(theme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text("a few that work here. tap one to see it on.")
                             .lumiiFont(.caption)
                             .foregroundStyle(theme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -151,8 +204,7 @@ struct TodayActionDock: View {
                     }
                 }
 
-                trayActions(for: piece)
-            }
+            trayActions(for: piece)
         }
     }
 
@@ -162,14 +214,21 @@ struct TodayActionDock: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: LumiiSpace.xs) {
                 VStack(alignment: .leading, spacing: LumiiSpace.hair) {
+                    // Both wrap. This is the one place Lumii asks someone to
+                    // choose between garments by name, and under vertical
+                    // compression these were truncating to "Soft pink…" over
+                    // "White lac…" and drawing on top of each other. A choice
+                    // between two ellipses is not a choice.
                     Text(option.item.name)
                         .lumiiFont(.body)
                         .foregroundStyle(theme.textPrimary)
                         .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(option.reason)
                         .lumiiFont(.caption)
                         .foregroundStyle(theme.textSecondary)
                         .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: LumiiSpace.xs)
                 Image(systemName: "arrow.right")
@@ -198,7 +257,7 @@ struct TodayActionDock: View {
     @ViewBuilder
     private func trayActions(for piece: TodaySession.WornPiece) -> some View {
         if session.preview?.layerID == piece.layerID {
-            HStack(spacing: LumiiSpace.xs) {
+            actionPairLayout {
                 Button("undo preview") { session.undoPreview() }
                     .buttonStyle(.lumiiSecondary)
 

@@ -285,6 +285,11 @@ public struct TodayView: View {
                         }
                         .buttonStyle(.lumiiSecondary)
                         .frame(maxWidth: .infinity)
+                        // Same reason as the dock below it: the bottom inset
+                        // compresses rather than clips, so without this the
+                        // wrapped label drew outside its own button and over
+                        // the look's headline at AX5.
+                        .fixedSize(horizontal: false, vertical: true)
                     }
 
                     TodayActionDock(
