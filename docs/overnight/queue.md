@@ -43,28 +43,37 @@ UI suite, then a commit. A wave is not `DONE` until its gate passes.
 | W4-C | Editable personal style system: multiple active directions, priorities, occasion modes, style arc, session overrides | `Lumii/Domain/`, `Lumii/Features/Settings/` | TODO |
 | W4-D | Outfit failure pre-mortem: sitting, movement, coverage, weather, support, duration checks with honest unknowns | `Lumii/Domain/` | TODO |
 
-## Wave 5 — acceptance
+## Wave 5 — acceptance — DONE 2026-08-26
+
+Full record in `docs/overnight/handoff-2026-08-26-1800.md`.
 
 | ID | Task | Status |
 |---|---|---|
-| W5-A | Full unit + UI suite green; numbers recorded | DONE — 426 unit, 0 failures, 0 skipped |
-| W5-B | Simulator screenshots, light and dark | DONE — 27 shots in `docs/overnight/review/wave5/`, light + dark + AX5 |
-| W5-C | Accessibility pass: VoiceOver labels, Dynamic Type, contrast, touch targets | DONE — see the 17:00 handoff for what was found and what is still open |
-| W5-D | Privacy/security sweep: fixtures, logs, secrets, network symbols, sensitive fields | TODO — moved to Wave 6 |
-| W5-E | Update `current-build-status.md`, `delivery-roadmap.md`, `product-decisions.md` | PARTIAL — `product-decisions.md` updated; the other two still stale |
-| W5-F | Morning report for the user | DONE — `docs/overnight/handoff-2026-08-26-1700.md` |
+| W5-A | Full unit + UI suite green; coverage recorded | DONE — 429 unit / 8 UI, 0 failures; 60.37% app coverage |
+| W5-B | Simulator screenshots, light and dark | DONE — 27 in `docs/overnight/review/wave5/` (light, dark, AX5) |
+| W5-C | Accessibility pass: VoiceOver, Dynamic Type, contrast, touch targets | DONE — 8 defects found and fixed |
+| W5-D | Privacy/security sweep | DONE — all clean, itemised in the handoff |
+| W5-E | Refresh `current-build-status.md`, `delivery-roadmap.md`, `product-decisions.md` | DONE — rewritten with measured numbers |
+| W5-F | Morning report | DONE — the 18:00 handoff |
+
+Also closed inside Wave 5, having been proposed for Wave 6:
+
+| Was | Task | Status |
+|---|---|---|
+| W6-B | AX5 dock coverage gap | DONE — the earlier "trait does not propagate" diagnosis was wrong; see the handoff |
+| W6-C | Dark-mode closet search field | DONE — `LumiiSearchField`; it failed a Wave 5 acceptance criterion so it belonged here |
 
 ## Wave 6 — proposed, not started
 
-Needs a written plan before any code, per `WAVE_WORKFLOW.md`.
+Needs a written plan in `docs/overnight/wave6-plan.md` before any code, per
+`WAVE_WORKFLOW.md`.
 
 | ID | Task | Status |
 |---|---|---|
-| W6-A | **Image-led navigation for lookbooks and closet.** Requested by Mariam 2026-08-26. Browse and navigate by garment photograph rather than by row of text. Real captured pieces already carry `images`; the fictional sample closet carries none, so the empty/placeholder state is half the design, not an afterthought. Must not become a generic flat-card grid — see `ui-direction.md`. | TODO |
-| W6-B | **Close the AX5 dock coverage gap.** `DynamicTypeLayoutTests` measures the six menu screens at rest, not the dock's three transient layouts — which is exactly how the swap tray reached AX5 unusable. A first attempt was written and removed because the content-size trait does not propagate to a hosted dock and every state returned identical numbers at `.large` and AX5. Needs a measurement that genuinely responds to type size. | TODO |
-| W6-C | **Dark mode: the closet search field is pure black.** A stock `.roundedBorder` `TextField` against the warm charcoal ground reads as a hole in the page. Likely the same on Search. Needs a Lumii-token search field component. | TODO |
-| W6-D | Privacy/security sweep (was W5-D). | TODO |
-| W6-E | Refresh `current-build-status.md` and `delivery-roadmap.md`, both stale. | TODO |
+| W6-A | **Image-led navigation for lookbooks and closet.** Requested by Mariam 2026-08-26. Browse by garment photograph rather than a row of text. Captured pieces already carry `images`; the fictional sample closet carries none, so the placeholder state is half the design, not an afterthought. Must not become a generic flat-card grid — see `ui-direction.md`. Also groundwork the social layer needs: you cannot show someone else's closet until your own is worth looking at. | TODO |
+| W6-B | **Stage 2 of the roadmap:** editable personal style system (was W4-C), session overrides, and the outfit failure pre-mortem (was W4-D). | TODO |
+| W6-C | **Weather** (was W4-A) behind `WeatherProviding` with a deterministic fixture provider. Live weather stays parked — WeatherKit needs a paid entitlement. | TODO |
+| W6-D | Re-run the privacy sweep as a standing gate item each wave, not a one-off. | TODO |
 
 ## Parked (needs a user gate)
 
@@ -255,3 +264,41 @@ and a network — all currently hard "no"s in the non-negotiables — so the sea
 between the free local product and the paid social one has to be decided first.
 The privacy non-negotiables were **not** softened to accommodate it; that is
 Mariam's call. The open boundary questions are listed in the direction doc.
+
+
+---
+
+## Wave 5 complete — 2026-08-26 18:00
+
+Full record in `docs/overnight/handoff-2026-08-26-1800.md`, which supersedes the
+17:00 note and corrects two things it got wrong.
+
+**The three debts standing since Wave 1 are closed.** Dark mode, AX5 Dynamic
+Type and VoiceOver had all been written, contrast-audited and unit-tested, and
+none had ever been looked at. Looking found eight defects that four waves of
+green tests did not — the worst being a swap tray that at AX5 showed every
+garment truncated to an ellipsis with its rows drawn on top of one another, in
+the one place Lumii asks someone to choose between garments by name.
+
+Also this session: `DesignSystemGallery` deleted as 710 lines of unreachable
+code (coverage 55.46% → 60.37%), and **`docs/` and `CLAUDE.md` brought under
+version control** — 34 documents that had existed on one laptop only while the
+code sat safely in git.
+
+Gate: **429 unit tests, 0 failures, 0 skipped; 8 UI tests, 1 skipped, 0
+failures; 60.37% app coverage; `git diff --check` clean; `project.pbxproj`
+unmodified.**
+
+## Product direction — 2026-08-26
+
+**Lumii becomes a social platform.** People can look at other people's outfits
+and closets. Individual use stays **free**; **$0.99/year** buys sharing. Target
+is a million downloads plus subscriptions, plus advertising Lumii to get there.
+
+Recorded in `docs/product-direction-social.md`, `CLAUDE.md`, `AGENTS.md`,
+`product-decisions.md`, and `delivery-roadmap.md` (new stage 4b, in a safe build
+order). **Nothing is built.** It needs accounts, a backend and a network — all
+hard "no"s in the current non-negotiables, which were deliberately *not*
+softened. The two answers that change what gets built first: whether the free
+tier stays fully local and account-free, and whether the $0.99 buys publishing,
+viewing, or both.
