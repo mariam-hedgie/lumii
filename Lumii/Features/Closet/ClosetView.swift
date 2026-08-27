@@ -178,9 +178,7 @@ public struct ClosetView: View {
 
     private var filters: some View {
         VStack(alignment: .leading, spacing: LumiiSpace.xs) {
-            TextField("search your closet", text: $query)
-                .textFieldStyle(.roundedBorder)
-                .accessibilityLabel("search your closet")
+            LumiiSearchField("search your closet", text: $query)
 
             // These wrap rather than scrolling sideways.
             //
