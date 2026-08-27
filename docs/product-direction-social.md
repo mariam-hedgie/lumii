@@ -12,17 +12,70 @@ other doc points here rather than restating it, so there is one version of it.
 Lumii becomes a place where people can look at **other people's outfits and
 closets**, not only their own.
 
-**Pricing:**
+**Tiers — settled 2026-08-26, second pass:**
 
-- **Free** for the individual product — your closet, your looks, your dressing
-  sessions, everything Lumii does today.
-- **$0.99 / year** to share: to publish your outfits or closet, and to be part
-  of the social side. Deliberately "super super cheap".
+- **Free, with an account.** Everyone signs up. They get their own closet,
+  their own looks and lookbooks, dressing sessions — the whole personal product.
+  An account is how they use it, not an upsell.
+- **$0.99 / year — the social tier.** It buys **both halves** of social:
+  **publishing** your outfits and closet, **and viewing** other people's.
+  Without it a person has a complete personal Lumii and no feed at all.
+  Deliberately "super super cheap".
+
+**Also confirmed as part of the social product:**
+
+- **"shop this look" / "find a similar look"** — from an outfit you are looking
+  at, whether yours or someone else's.
+- **Search by general size, gender, and age** — so what you see is relevant to
+  a body like yours. This is the honest problem it solves: clothes look
+  different on different people, and a feed that ignores that is decorative
+  rather than useful.
 
 **The goal it is tailored to:** one million downloads plus subscriptions.
 
 **Consequence Mariam named:** reaching that means **advertising Lumii**, which
 is a marketing workstream, not only a product one.
+
+### What the tier decision settles, and what it costs
+
+Choosing accounts-for-everyone answers open question #1 below and closes off the
+"free tier stays fully local" option. Say the consequence plainly rather than
+discovering it later: **Lumii stops being local-first at that point.** A signed-in
+free user has a server-side identity, so there is a backend, a network call on
+launch, and a password-reset path, for every single user rather than for the
+paying minority.
+
+That is a legitimate product choice and it is Mariam's to make. What should
+survive it, and what the build should be held to:
+
+- **The closet still works offline.** Getting dressed at 7am on bad hotel wifi
+  is the core use case. An account may gate sync; it must not gate dressing.
+- **Data stays the person's.** Export and hard delete remain requirements, not
+  support tickets, and they become more important once a server holds a copy.
+- **The body-data floor does not move.** Body/face/pose imagery, measurements,
+  weight and intimate-fit data still have no path to the network, account or no
+  account.
+- **Free users are not the product.** No in-app ads, no telemetry, no selling
+  anything derived from a free account. The $0.99 is the business model; that
+  was the point of making it cheap.
+
+### The search-by-age question needs care before it is built
+
+Size and gender search are straightforwardly good: they make the feed relevant
+instead of decorative, and they are about clothes rather than about people.
+
+**Age is different**, because Lumii would then let adults search a photo feed of
+people by age. That is a child-safety surface, not a styling one, and it needs
+settling before any schema:
+
+- Coarse **ranges**, never a birthday or an exact age.
+- A **minors policy first**: whether under-18s can publish at all, and if so
+  whether they are excluded from search entirely.
+- Search filters what a person *sees*; it must never expose who *searched*.
+
+Flagging this rather than blocking it — it is a normal filter in a normal
+product, and it is also the one filter where getting it wrong is not a design
+bug. It belongs in the moderation model, written before the schema.
 
 ---
 
@@ -52,11 +105,10 @@ below: it needs Mariam's answer before any of this is built.
 The local product and the social product can coexist, but only if the seam
 between them is decided *before* it is built, not discovered afterwards.
 
-1. **Is "local-first" still a promise for the free tier?** The strongest version:
-   a person who never pays the $0.99 never has an account, never has data leave
-   the device, and Lumii still works completely. That keeps today's guarantee
-   intact and makes the paid tier a genuine, separate opt-in. Recommended, and
-   it is also the honest reading of "free for individual".
+1. ~~**Is "local-first" still a promise for the free tier?**~~ **Answered
+   2026-08-26: no.** Everyone gets an account. See "What the tier decision
+   settles, and what it costs" above for the consequences and the four things
+   that should survive it.
 2. **What can be shared, exactly?** An outfit is a set of garments with names,
    notes, and photographs. A closet is the whole wardrobe. Sharing a closet
    shares far more about a person than sharing one look. These should be
@@ -74,10 +126,13 @@ between them is decided *before* it is built, not discovered afterwards.
    `docs/product-decisions.md` already commits Lumii to never sexualising the
    user; a social surface makes that a moderation obligation as well as a
    generation one.
-6. **What does the $0.99 actually buy?** Publishing? Viewing others? Both? If
-   viewing is free and publishing is paid, the feed is fed by 1% of users. If
-   viewing is paid, growth to a million downloads is much harder. This is the
-   central business-model question and it changes the product design.
+6. ~~**What does the $0.99 actually buy?**~~ **Answered 2026-08-26: both
+   publishing and viewing.** Worth naming the risk that comes with it, because
+   it shapes the launch rather than blocking it: if viewing is paid, nobody sees
+   the feed before they pay, so the app has to be worth $0.99 on description
+   alone. The usual answers are a free trial window, a sampler of a few public
+   looks, or shareable links that open outside the app. Needs a decision before
+   the paywall is built, not after the conversion rate comes in.
 7. **Backend choice.** `product-decisions.md` already records Supabase as the
    approved *direction* for accounts and sync, gated on "no production project,
    real customer data, or secret until the setup step is explicitly available".
