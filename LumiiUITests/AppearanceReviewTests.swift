@@ -74,6 +74,46 @@ final class AppearanceReviewTests: XCTestCase {
         app.buttons["close"].firstMatch.tap()
     }
 
+    /// The closet in its second mode, which is a different screen rather than
+    /// the same one restyled — and the one where the placeholder does most of
+    /// the work, because the sample closet has no photographs at all.
+    ///
+    /// The choice is remembered between launches (it is a preference, not view
+    /// state), and `-lumiiUseInMemoryStore` swaps the closet store rather than
+    /// the defaults, so this cannot assume which way round it starts.
+    @MainActor
+    private func captureTheClosetAsPictures(_ app: XCUIApplication) {
+        let menu = app.buttons["open menu"]
+        guard menu.waitForExistence(timeout: 6) else {
+            return XCTFail("no way back to the menu")
+        }
+        menu.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "closet")).firstMatch
+        guard row.waitForExistence(timeout: 6) else {
+            return XCTFail("the menu does not offer closet")
+        }
+        row.tap()
+        XCTAssertTrue(app.navigationBars["closet"].waitForExistence(timeout: 6))
+
+        let toPictures = app.buttons.matching(NSPredicate(format: "label CONTAINS 'as pictures'")).firstMatch
+        if toPictures.waitForExistence(timeout: 4) { toPictures.tap() }
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'as a list'")).firstMatch
+                .waitForExistence(timeout: 6),
+            "the closet is not showing pictures"
+        )
+
+        capture(app, "closet — as pictures")
+        app.swipeUp()
+        app.swipeUp()
+        capture(app, "closet — as pictures, scrolled")
+
+        // Leave it as it was found, so the next screen in the walk — and the
+        // next run of this harness — sees the ordinary closet.
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'as a list'")).firstMatch.tap()
+        app.buttons["close"].firstMatch.tap()
+    }
+
     /// Set `LUMII_REVIEW=1` in the environment to run this.
     ///
     /// It is a review tool, not a gate. It launches the app, visits all nine
@@ -101,6 +141,8 @@ final class AppearanceReviewTests: XCTestCase {
         for destination in ["closet", "search", "lookbooks", "memory", "settings"] {
             visit(app, destination)
         }
+
+        captureTheClosetAsPictures(app)
 
         // The dressing session, which is where the accent, the canvas, and the
         // dock all appear at once — the densest screen in the app.

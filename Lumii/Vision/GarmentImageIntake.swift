@@ -86,6 +86,37 @@ public struct GarmentImageLimits: Sendable, Equatable {
 /// Turns file bytes into pixels Lumii is willing to analyse.
 public enum GarmentImageIntake {
 
+    /// Encodes a decoded image back to JPEG bytes, for filing.
+    ///
+    /// Only the camera path needs this. The library path already holds encoded
+    /// bytes, and keeping the original is strictly better than re-encoding a
+    /// decoded bitmap — it avoids a generation of loss for no gain.
+    ///
+    /// Returns nil rather than throwing: filing a photograph is an enhancement
+    /// of capture, so a failure here has to be survivable by the caller
+    /// carrying on without a picture.
+    public static func encode(_ image: CGImage, quality: CGFloat = 0.85) -> Data? {
+        let bytes = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(
+            bytes, UTType.jpeg.identifier as CFString, 1, nil
+        ) else { return nil }
+        CGImageDestinationAddImage(
+            destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary
+        )
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return bytes as Data
+    }
+
+    /// The file extension for bytes Lumii has already accepted, so a stored
+    /// file is named after what it actually is.
+    public static func fileExtension(for data: Data) -> String {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let type = CGImageSourceGetType(source) as String?,
+              let preferred = UTType(type)?.preferredFilenameExtension
+        else { return "jpg" }
+        return preferred
+    }
+
     /// Validates and decodes. Order matters: byte count, then declared type,
     /// then header pixel dimensions, and only then an actual decode.
     public static func decode(

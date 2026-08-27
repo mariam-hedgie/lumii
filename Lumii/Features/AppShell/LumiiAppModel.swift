@@ -58,6 +58,11 @@ public final class LumiiAppModel {
     private let closetStore: any ClosetStoring
     private let outfitStore: LocalOutfitRepository
 
+    /// Where garment photographs live. Optional so a preview or a test can run
+    /// without touching a real directory — and so nothing here can assume the
+    /// files exist.
+    private let media: (any GarmentMediaStoring)?
+
     // MARK: Init
 
     public init(
@@ -65,13 +70,15 @@ public final class LumiiAppModel {
         outfitStore: LocalOutfitRepository,
         theme: LumiiThemeController,
         intelligence: any StyleIntelligence,
-        engine: StyleRecommendationEngine = StyleRecommendationEngine()
+        engine: StyleRecommendationEngine = StyleRecommendationEngine(),
+        media: (any GarmentMediaStoring)? = nil
     ) {
         self.closetStore = closetStore
         self.outfitStore = outfitStore
         self.theme = theme
         self.intelligence = intelligence
         self.engine = engine
+        self.media = media
     }
 
     /// The real app: on-disk repositories, the user's saved preferences, and
@@ -81,13 +88,17 @@ public final class LumiiAppModel {
             closetStore: LocalClosetRepository.applicationDefault(),
             outfitStore: LocalOutfitRepository.applicationDefault(),
             theme: LumiiThemeController(),
-            intelligence: ComposedStyleIntelligence.onDevice()
+            intelligence: ComposedStyleIntelligence.onDevice(),
+            media: LocalMediaStore.garments()
         )
     }
 
     /// An in-memory model for previews and tests. Touches nothing on disk and
     /// nothing in the user's real preferences.
-    public static func preview(closet: [ClosetItem] = LumiiSampleCloset.items) -> LumiiAppModel {
+    public static func preview(
+        closet: [ClosetItem] = LumiiSampleCloset.items,
+        media: (any GarmentMediaStoring)? = nil
+    ) -> LumiiAppModel {
         let model = LumiiAppModel(
             closetStore: InMemoryClosetStore(items: closet),
             outfitStore: LocalOutfitRepository(
@@ -95,7 +106,8 @@ public final class LumiiAppModel {
                     .appendingPathComponent("lumii-preview-\(UUID().uuidString).json")
             ),
             theme: .ephemeral(),
-            intelligence: DeterministicStyleIntelligence()
+            intelligence: DeterministicStyleIntelligence(),
+            media: media
         )
         model.closet = closet
         return model
@@ -148,7 +160,19 @@ public final class LumiiAppModel {
         persistCloset()
     }
 
+    /// Removes a piece, and takes its photograph off the phone with it.
+    ///
+    /// The files are deleted *before* the record, and the record is what the
+    /// closet is read from, so the only way to fail is to leave an orphaned
+    /// file rather than a piece pointing at nothing. Deleting a photograph a
+    /// person can no longer see is not a nice-to-have: the record is the only
+    /// index of those files, so a file left behind is a picture of the inside
+    /// of somebody's home that nothing in the app can ever show them again,
+    /// let alone let them delete.
     public func remove(itemID: UUID) {
+        if let media, let piece = closet.first(where: { $0.id == itemID }) {
+            for image in piece.images { media.delete(image) }
+        }
         closet.removeAll { $0.id == itemID }
         persistCloset()
     }

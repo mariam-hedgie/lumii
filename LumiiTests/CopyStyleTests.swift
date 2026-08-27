@@ -57,6 +57,10 @@ final class CopyStyleTests: XCTestCase {
         for experience in TemperatureExperience.allCases {
             assertLowercase(experience.displayName, "TemperatureExperience.\(experience.rawValue)")
         }
+        for browsing in ClosetBrowsing.allCases {
+            assertLowercase(browsing.displayName, "ClosetBrowsing.\(browsing.rawValue)")
+            assertLowercase(browsing.otherName, "ClosetBrowsing.\(browsing.rawValue).otherName")
+        }
         for sort in ClosetSort.allCases {
             assertLowercase(sort.displayName, "ClosetSort.\(sort.rawValue)")
         }

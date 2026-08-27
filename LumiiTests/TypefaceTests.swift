@@ -220,7 +220,10 @@ final class TypefaceTests: XCTestCase {
         // two custom faces it is worse than untidy: a bare `.font(.caption)`
         // renders in San Francisco next to Nunito.
         let root = try repositoryRoot()
-        let allowed = ["LumiiTypography.swift"]
+        // The two files that are *allowed* to name a face, because between
+        // them they are the type layer: the scale, and the registry that turns
+        // a shipped file into something UIKit chrome can be handed.
+        let allowed = ["LumiiTypography.swift", "LumiiFontRegistry.swift"]
         var offenders: [String] = []
 
         let sources = try XCTUnwrap(
@@ -248,6 +251,56 @@ final class TypefaceTests: XCTestCase {
             offenders.sorted(), [],
             "these name a font instead of asking LumiiTypography for one:\n"
             + offenders.sorted().joined(separator: "\n")
+        )
+    }
+
+    // MARK: - UIKit chrome
+
+    func testTheNavigationBarSpeaksInLumiiSFacesRatherThanSanFrancisco() throws {
+        // Found by looking, not by testing: the closet screenshot showed
+        // "closet" set in San Francisco bold directly above a headline set in
+        // Fraunces. The nav bar is UIKit, so the SwiftUI type scale never
+        // reached it, and no assertion in the suite could see it.
+        LumiiChrome.applyNavigationBarAppearance()
+        let appearance = try XCTUnwrap(UINavigationBar.appearance().standardAppearance)
+
+        let inline = try XCTUnwrap(appearance.titleTextAttributes[.font] as? UIFont)
+        let large = try XCTUnwrap(appearance.largeTitleTextAttributes[.font] as? UIFont)
+        let button = try XCTUnwrap(
+            appearance.buttonAppearance.normal.titleTextAttributes[.font] as? UIFont
+        )
+
+        for (name, font) in [("inline title", inline), ("large title", large), ("bar button", button)] {
+            XCTAssertNotEqual(
+                font.familyName, UIFont.systemFont(ofSize: 17).familyName,
+                "the \(name) is still San Francisco"
+            )
+        }
+        XCTAssertTrue(large.familyName.lowercased().contains("fraunces"), "the large title is \(large.familyName)")
+        XCTAssertTrue(inline.familyName.lowercased().contains("nunito"), "the inline title is \(inline.familyName)")
+    }
+
+    func testTheNavigationBarStillGetsAFontWhenNoFaceRegistered() {
+        // Same fallback promise as the SwiftUI path. A nil font attribute here
+        // would not crash; it would silently un-style the bar, which is the
+        // kind of failure nobody notices until a screenshot.
+        let font = LumiiFontFace.nunitoSemibold.uiFont(size: 17, relativeTo: .headline, in: .unavailable)
+        XCTAssertGreaterThan(font.pointSize, 0)
+        // The rounded system face, matching the SwiftUI fallback — not plain
+        // San Francisco, which would be a third face rather than a fallback.
+        XCTAssertEqual(font.familyName, ".AppleSystemUIFontRounded")
+    }
+
+    func testTheNavigationBarFontScalesWithDynamicType() {
+        let face = LumiiFontFace.nunitoSemibold
+        let standard = face.uiFont(size: 17, relativeTo: .headline)
+        let scaled = UIFontMetrics(forTextStyle: .headline).scaledFont(
+            for: UIFont(name: LumiiFontRegistry.shared.postScriptName(for: face) ?? "", size: 17) ?? standard,
+            compatibleWith: UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        )
+        XCTAssertGreaterThan(
+            scaled.pointSize, standard.pointSize,
+            "the nav bar font is \(standard.pointSize)pt at every size, so it is not on the ramp"
         )
     }
 

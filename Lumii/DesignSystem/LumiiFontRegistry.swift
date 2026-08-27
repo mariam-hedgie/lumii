@@ -146,3 +146,85 @@ private extension Bundle {
         Bundle(for: LumiiFontRegistry.self)
     }
 }
+
+#if canImport(UIKit)
+import UIKit
+
+public extension LumiiFontFace {
+
+    /// This face as a `UIFont`, scaled for Dynamic Type.
+    ///
+    /// SwiftUI covers everything Lumii draws itself, but a `UINavigationBar`
+    /// title is UIKit chrome and takes a `UIFont` or nothing. Without this the
+    /// one word the nav bar shows — "closet", "search" — renders in San
+    /// Francisco directly above a screen set in Fraunces, which reads as an
+    /// unfinished decision rather than as chrome.
+    ///
+    /// Falls back the same way the SwiftUI path does: the rounded system face
+    /// at the same scaled size, never nothing.
+    func uiFont(
+        size: CGFloat,
+        relativeTo textStyle: UIFont.TextStyle,
+        in registry: LumiiFontRegistry = .shared
+    ) -> UIFont {
+        let metrics = UIFontMetrics(forTextStyle: textStyle)
+        if let name = registry.postScriptName(for: self), let font = UIFont(name: name, size: size) {
+            return metrics.scaledFont(for: font)
+        }
+        let system = UIFont.systemFont(ofSize: size, weight: fallbackWeight)
+        guard let rounded = system.fontDescriptor.withDesign(.rounded) else {
+            return metrics.scaledFont(for: system)
+        }
+        return metrics.scaledFont(for: UIFont(descriptor: rounded, size: size))
+    }
+
+    /// The weight the fallback asks the system for, so a missing face does not
+    /// also lose the weight.
+    private var fallbackWeight: UIFont.Weight {
+        switch self {
+        case .frauncesDisplay: .regular
+        case .frauncesTitle: .semibold
+        case .nunitoRegular: .regular
+        case .nunitoMedium: .medium
+        case .nunitoSemibold: .semibold
+        }
+    }
+}
+
+/// The UIKit chrome Lumii cannot reach from SwiftUI.
+///
+/// Only the *font* is set here, deliberately. The title colour is left as the
+/// system label colour so it keeps following light/dark and the person's
+/// appearance choice; pinning a colour through `UIAppearance` would freeze one
+/// theme's ink into every theme.
+public enum LumiiChrome {
+
+    /// Sets the navigation bar and bar-button faces. Call once, at launch.
+    public static func applyNavigationBarAppearance(using registry: LumiiFontRegistry = .shared) {
+        let standard = UINavigationBarAppearance()
+        standard.configureWithDefaultBackground()
+
+        // The nav bar keeps iOS's own sizes — 17pt inline, 34pt large — because
+        // a nav bar that looks like a nav bar is worth more than a nav bar that
+        // matches the type scale (Jakob's Law). What changes is the voice, not
+        // the furniture: its one word is now said in Lumii's faces.
+        standard.titleTextAttributes = [
+            .font: LumiiFontFace.nunitoSemibold.uiFont(size: 17, relativeTo: .headline, in: registry)
+        ]
+        standard.largeTitleTextAttributes = [
+            .font: LumiiFontFace.frauncesTitle.uiFont(size: 34, relativeTo: .largeTitle, in: registry)
+        ]
+
+        let button = UIBarButtonItemAppearance()
+        button.normal.titleTextAttributes = [
+            .font: LumiiFontFace.nunitoRegular.uiFont(size: 17, relativeTo: .body, in: registry)
+        ]
+        standard.buttonAppearance = button
+        standard.doneButtonAppearance = button
+
+        UINavigationBar.appearance().standardAppearance = standard
+        UINavigationBar.appearance().compactAppearance = standard
+        UINavigationBar.appearance().scrollEdgeAppearance = standard
+    }
+}
+#endif

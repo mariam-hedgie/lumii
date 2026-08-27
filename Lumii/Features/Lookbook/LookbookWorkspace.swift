@@ -19,12 +19,12 @@ public final class LookbookWorkspace {
     private let store: any LookbookStoring
     /// Where the bytes behind a picked photo live. Nil in previews and tests,
     /// which never touch the user's disk.
-    public let media: LocalReferenceMediaStore?
+    public let media: LocalMediaStore?
     private var hasLoaded = false
 
     public init(
         store: any LookbookStoring,
-        media: LocalReferenceMediaStore? = nil,
+        media: LocalMediaStore? = nil,
         library: LookbookLibrary = LookbookLibrary()
     ) {
         self.store = store
@@ -36,7 +36,7 @@ public final class LookbookWorkspace {
     public static func live() -> LookbookWorkspace {
         LookbookWorkspace(
             store: LocalLookbookRepository.applicationDefault(),
-            media: LocalReferenceMediaStore.applicationDefault()
+            media: LocalMediaStore.references()
         )
     }
 

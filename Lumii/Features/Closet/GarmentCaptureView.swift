@@ -120,7 +120,7 @@ struct GarmentCaptureView: View {
                 Text("a photo is optional")
                     .lumiiFont(.headline)
                     .foregroundStyle(theme.textPrimary)
-                Text("if you send one, lumii reads the colour off it on this device and shows you what it found before anything is saved. photograph the garment itself — flat, or on a hanger. lumii never looks for people in your photos and never asks for a picture of you.")
+                Text("if you send one, lumii reads the colour off it on this device, shows you what it found before anything is saved, and keeps it on your phone as how this piece looks. photograph the garment itself — flat, or on a hanger. lumii never looks for people in your photos and never asks for a picture of you.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -209,7 +209,7 @@ struct GarmentCaptureView: View {
                     }
                 }
 
-                Text("this photo stays on your phone and in this session only. lumii has no place to file garment images yet, so it is used to read colour and then let go.")
+                Text("this photo is kept on your phone, in lumii's own folder, and nowhere else. it is read for colour here, and it becomes how this piece looks in your closet. deleting the piece deletes the photo with it.")
                     .lumiiFont(.caption)
                     .foregroundStyle(theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)

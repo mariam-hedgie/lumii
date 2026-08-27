@@ -106,9 +106,21 @@ public final class GarmentCaptureModel {
     public private(set) var photoState: CapturePhotoState = .awaiting
     /// The analysis of the current photo, or nil when there is none.
     public private(set) var analysis: GarmentVisionAnalysis?
-    /// The photo itself, for the review card. Held in memory for this session
-    /// only — Lumii has no local media store yet, so nothing is written to disk.
+    /// The photo itself, for the review card.
+    ///
+    /// Until Wave 6 this was the *only* place a garment photograph ever lived:
+    /// it was read for colour and then let go when the sheet closed, so no
+    /// piece in anybody's closet had ever carried a picture. It is now filed
+    /// into the local garment store when the piece is added, which is what
+    /// makes browsing the closet by photograph possible at all.
     public private(set) var photo: CGImage?
+
+    /// The bytes to file, if the piece is added.
+    ///
+    /// The library path already has encoded bytes and the original is better
+    /// than anything re-encoded from a decoded bitmap, so it is kept as-is.
+    /// The camera path hands back a `CGImage` and has to be encoded.
+    private var photoBytes: (data: Data, fileExtension: String)?
 
     /// Proposals and confirmations for this piece, in the domain's own types.
     /// Every value in here knows where it came from.
@@ -127,16 +139,23 @@ public final class GarmentCaptureModel {
     private let imageLimits: GarmentImageLimits
     private let clock: @Sendable () -> Date
 
+    /// Where a kept photograph is filed. Optional on purpose: capture works
+    /// without it, and a store that cannot be written to must not be able to
+    /// stop somebody adding a garment by name.
+    private let media: (any GarmentMediaStoring)?
+
     public init(
         mission: CaptureMission = .openEnded,
         analyser: GarmentVisionAnalyzer = GarmentVisionAnalyzer(),
         limits: GarmentImageLimits = .standard,
+        media: (any GarmentMediaStoring)? = LocalMediaStore.garments(),
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.mission = mission
         self.category = mission.neededCategory ?? .top
         self.analyser = analyser
         self.imageLimits = limits
+        self.media = media
         self.clock = clock
     }
 
@@ -164,6 +183,13 @@ public final class GarmentCaptureModel {
             return
         }
         await read(decoded)
+
+        // Keep the *original* bytes rather than what `read` re-encoded. A
+        // photo out of the library is already a good file; round-tripping it
+        // through a decoded bitmap would cost a generation of quality for
+        // nothing.
+        guard case .read = photoState else { return }
+        photoBytes = (data, GarmentImageIntake.fileExtension(for: data))
     }
 
     /// Reads an already-decoded image. Used by the camera path, which hands
@@ -187,6 +213,7 @@ public final class GarmentCaptureModel {
         }
         let result = await analyser.analyze(image)
         photo = image
+        photoBytes = GarmentImageIntake.encode(image).map { ($0, "jpg") }
         analysis = result.analysis
         // Proposals are merged, never assigned: anything the user already
         // confirmed on this card survives a second photo.
@@ -375,7 +402,8 @@ public final class GarmentCaptureModel {
             availability: availability,
             warmth: statedWarmth ?? 0,
             originalNote: note,
-            proposedAttributes: attributes
+            proposedAttributes: attributes,
+            images: fileThePhotograph()
         )
         let item = try draft.validatedItem(id: id, addedAt: addedAt)
         guard statedWarmth == nil else { return item }
@@ -396,6 +424,23 @@ public final class GarmentCaptureModel {
             images: item.images,
             addedAt: addedAt
         )
+    }
+
+    /// Files the photograph, if there is one and somewhere to put it.
+    ///
+    /// Returns an empty array on every failure. That is the whole contract:
+    /// a photograph is something a piece may have, so nothing here is allowed
+    /// to turn a full disk or a revoked container into a refusal to add a
+    /// garment. The person keeps the piece; they lose only the picture.
+    private func fileThePhotograph() -> [LocalImageReference] {
+        guard let media, let photoBytes else { return [] }
+        guard let reference = try? media.write(
+            photoBytes.data,
+            fileExtension: photoBytes.fileExtension,
+            kind: .front,
+            capturedAt: clock()
+        ) else { return [] }
+        return [reference]
     }
 
     private func fail(with message: String) {

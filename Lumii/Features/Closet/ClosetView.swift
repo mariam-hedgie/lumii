@@ -25,6 +25,15 @@ public struct ClosetView: View {
     @State private var selectedSeason: ConfirmedSeason?
     @State private var sort = ClosetSort.default
 
+    /// How the closet is being browsed. Remembered per person, not per visit —
+    /// somebody who prefers pictures prefers them tomorrow too.
+    ///
+    /// Neither mode is the downgraded one. A list is better when you are
+    /// scanning availability or hunting a name; pictures are better when you
+    /// are choosing. The point of the toggle is that Lumii does not have to
+    /// guess which you are doing.
+    @AppStorage("closet.browsing") private var browsing = ClosetBrowsing.pieces
+
     private let mission: CaptureMission
 
     /// - Parameters:
@@ -194,6 +203,15 @@ public struct ClosetView: View {
             // uses — Search, capture, piece detail, the reflection form. The
             // closet was the only screen that had gone its own way.
             LumiiFlowLayout {
+                // First in the row on purpose: it changes what the whole screen
+                // is, where the chips beside it only change what is in it.
+                LumiiChip(
+                    browsing.otherName,
+                    symbolName: browsing.otherSymbolName,
+                    tone: .neutral
+                ) {
+                    browsing = browsing.other
+                }
                 LumiiChip("wearable now", tone: wearableOnly ? .accent : .neutral, isSelected: wearableOnly) {
                     wearableOnly.toggle()
                 }
@@ -249,13 +267,20 @@ public struct ClosetView: View {
                         .lumiiFont(.caption)
                         .foregroundStyle(theme.textSecondary)
 
-                    ForEach(group.pieces) { piece in
-                        Button {
-                            selectedPiece = piece
-                        } label: {
-                            ClosetPieceRow(piece: piece, isSample: isSample)
+                    switch browsing {
+                    case .pieces:
+                        ForEach(group.pieces) { piece in
+                            Button {
+                                selectedPiece = piece
+                            } label: {
+                                ClosetPieceRow(piece: piece, isSample: isSample)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                    case .photos:
+                        ClosetGallery(pieces: group.pieces, isSample: isSample) { piece in
+                            selectedPiece = piece
+                        }
                     }
                 }
             }

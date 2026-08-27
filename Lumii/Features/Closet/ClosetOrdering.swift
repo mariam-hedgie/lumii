@@ -79,3 +79,43 @@ public enum ClosetSort: String, Sendable, CaseIterable, Hashable {
             : left.addedAt < right.addedAt
     }
 }
+
+/// How the closet is laid out.
+///
+/// Wave 6 added the second mode. It is a choice rather than a replacement
+/// because the two answer different questions: a list is better for "is my
+/// grey coat clean", a wall of pictures is better for "what do I feel like
+/// wearing". Neither is the fallback for the other.
+public enum ClosetBrowsing: String, Sendable, CaseIterable, Codable, Hashable {
+    /// Named rows with the availability sentence on the same line.
+    case pieces
+    /// A wall of garments, photographed where there is a photograph.
+    case photos
+
+    public var displayName: String {
+        switch self {
+        case .pieces: "as a list"
+        case .photos: "as pictures"
+        }
+    }
+
+    public var symbolName: String {
+        switch self {
+        case .pieces: "list.bullet"
+        case .photos: "square.grid.2x2"
+        }
+    }
+
+    public var other: ClosetBrowsing {
+        switch self {
+        case .pieces: .photos
+        case .photos: .pieces
+        }
+    }
+
+    /// What the control says. A toggle is labelled with what it will *do*, not
+    /// with the state it is in — "as pictures" while showing a list, so nobody
+    /// has to work out whether the label is a description or a promise.
+    public var otherName: String { other.displayName }
+    public var otherSymbolName: String { other.symbolName }
+}

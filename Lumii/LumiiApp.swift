@@ -24,6 +24,11 @@ struct LumiiApp: App {
         // scale falls back to the rounded system font and every screen still
         // draws. That is the point of the fallback.
         _ = LumiiFontRegistry.shared
+
+        // The navigation bar is UIKit chrome: it takes a `UIFont` or nothing,
+        // so the SwiftUI type scale cannot reach it. Left alone it said
+        // "closet" in San Francisco directly above a screen set in Fraunces.
+        LumiiChrome.applyNavigationBarAppearance()
     }
 
     private static func makeInitialModel() -> LumiiAppModel {
