@@ -70,10 +70,11 @@ Needs a written plan in `docs/overnight/wave6-plan.md` before any code, per
 
 | ID | Task | Status |
 |---|---|---|
-| W6-A | **Image-led navigation for lookbooks and closet.** Requested by Mariam 2026-08-26. Browse by garment photograph rather than a row of text. Captured pieces already carry `images`; the fictional sample closet carries none, so the placeholder state is half the design, not an afterthought. Must not become a generic flat-card grid — see `ui-direction.md`. Also groundwork the social layer needs: you cannot show someone else's closet until your own is worth looking at. | TODO |
-| W6-B | **Stage 2 of the roadmap:** editable personal style system (was W4-C), session overrides, and the outfit failure pre-mortem (was W4-D). | TODO |
-| W6-C | **Weather** (was W4-A) behind `WeatherProviding` with a deterministic fixture provider. Live weather stays parked — WeatherKit needs a paid entitlement. | TODO |
-| W6-D | Re-run the privacy sweep as a standing gate item each wave, not a one-off. | TODO |
+| W6-A | **Typeface: Fraunces (display) + Nunito (text).** Chosen by Mariam 2026-08-26 — SF Rounded reads anonymous. Both OFL. Register at runtime with `CTFontManagerRegisterGraphicsFont`: the project generates its Info.plist so `UIAppFonts` is not available, and `project.pbxproj` must not be hand-edited. Route everything through `LumiiTypography`; use `Font.custom(_:size:relativeTo:)` so Dynamic Type survives; fall back to `.system(design: .rounded)` if registration fails. Supersedes the "one rounded type family at every size" rule — update `CLAUDE.md` and `ui-direction.md` in the same change. Then screenshot it: she chose from a description, not from seeing it. | TODO |
+| W6-B | **Image-led navigation for lookbooks and closet.** Requested by Mariam 2026-08-26. Browse by garment photograph rather than a row of text. Captured pieces already carry `images`; the fictional sample closet carries none, so the placeholder state is half the design, not an afterthought. Must not become a generic flat-card grid — see `ui-direction.md`. Also groundwork the social layer needs: you cannot show someone else's closet until your own is worth looking at. | TODO |
+| W6-C | **Stage 2 of the roadmap:** editable personal style system (was W4-C), session overrides, and the outfit failure pre-mortem (was W4-D). | TODO |
+| W6-D | **Weather** (was W4-A) behind `WeatherProviding` with a deterministic fixture provider. Live weather stays parked — WeatherKit needs a paid entitlement. | TODO |
+| W6-E | Re-run the privacy sweep as a standing gate item each wave, not a one-off. | TODO |
 
 ## Parked (needs a user gate)
 
